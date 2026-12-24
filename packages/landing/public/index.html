@@ -1,162 +1,434 @@
 <!doctype html>
 <html lang="de">
 <head>
-<!-- Review 2026-11-22 (F-074/REC-K-7): fremdes Drittanbieter-Verifikations-Meta
-     entfernt, widersprach der Aussage "keine Drittanbieter-Skripte" auf
-     /ki-transparenz.html. -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Fragio — KI-Chat für Website-Inhalte</title>
-<meta name="description" content="Fragio – ein KI-Chatbot, der nur aus Website-Inhalten antwortet und Quellen nennt." />
-<link rel="canonical" href="https://fragio.at/" />
+<title>Fragio – KI-Chatbot für Ihre Website, mit Quellenangabe</title>
+<meta name="description" content="Fragio beantwortet Besucherfragen anhand Ihrer Website und Ihrer PDF-Dokumente, mit nachvollziehbarer Quelle. Kostenlos mit der eigenen Website testen, ohne Registrierung." />
 <meta name="robots" content="index,follow" />
+<link rel="canonical" href="https://fragio.at/" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
-<meta property="og:title" content="Fragio — KI-Chat für Website-Inhalte" />
-<meta property="og:description" content="Ein Chatbot, der nur sagt, was auf einer Website steht — mit Quellenangabe, und ehrlich, wenn eine Information fehlt." />
+<meta property="og:title" content="Fragio – Ihre Website hat die Antworten." />
+<meta property="og:description" content="Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit nachvollziehbarer Quelle. Kostenlos mit der eigenen Website testen." />
 <meta property="og:url" content="https://fragio.at/" />
 <meta property="og:locale" content="de_AT" />
 <meta property="og:image" content="https://fragio.at/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Fragio: Ihre Website hat die Antworten. KI-Auskunftsassistent für Websites und PDF-Dokumente." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Fragio — KI-Chat für Website-Inhalte" />
-<meta name="twitter:description" content="Ein Chatbot, der nur sagt, was auf einer Website steht." />
-<meta name="twitter:image" content="https://fragio.at/og-image.png" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Fragio","url":"https://fragio.at/","inLanguage":"de-AT","description":"KI-Auskunftsassistent, der Besucherfragen anhand der Inhalte einer Website und ihrer PDF-Dokumente beantwortet, mit Quellenangabe."}
+</script>
 </head>
 <body>
+<!-- header:start -->
 <a href="#main" class="skip-link">Zum Inhalt springen</a>
-
 <header class="site-header">
-  <nav class="nav" aria-label="Hauptnavigation">
+  <div class="wrap nav">
     <a href="/" class="brand" aria-label="Fragio Startseite">
-      <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
       <span>Fragio</span>
     </a>
-    <button class="nav-toggle" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-links">
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
       <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
-      <a href="/testen.html" class="btn btn-primary btn-sm">Ausprobieren</a>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
     </div>
-  </nav>
+  </div>
 </header>
+<!-- header:end -->
 
 <main id="main">
-  <!-- HERO -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1 data-reveal>Der Chatbot, der nur sagt, was auf Ihrer Website steht.</h1>
-        <p class="lead" data-reveal="90">Fragio ist darauf ausgelegt, Fragen ausschließlich aus den Inhalten einer Website zu beantworten und die Quelle zu nennen. Findet Fragio nichts Passendes, soll es das offen sagen, statt etwas zu erfinden.</p>
-        <div class="btn-row" data-reveal="170">
-          <a href="/testen.html" class="btn btn-primary">Fragio ausprobieren</a>
-          <a href="/funktionen.html#technik" class="btn btn-ghost">So funktioniert's</a>
+    <div class="wrap grid">
+      <h1 data-i18n-en="Your website has <br />the answers.">Ihre Website hat <br />die Antworten.</h1>
+      <p class="hero-text">Fragio beantwortet Fragen Ihrer Besucher aus Ihrer Website und Ihren PDF-Dokumenten. Mit Quelle, damit jeder nachlesen kann.</p>
+      <form class="url-form" action="/testen.html" method="get" novalidate data-url-form>
+          <label for="hero-url">Adresse Ihrer Website</label>
+          <div class="url-row">
+            <input class="input" id="hero-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.ihre-website.de" aria-describedby="hero-hint" />
+            <button type="submit" class="btn btn-primary">Website kostenlos testen</button>
+          </div>
+          <p class="field-error" hidden role="alert"></p>
+          <p class="form-hint" id="hero-hint" data-i18n-en='No registration required. Please only test websites you are allowed to use. <a href="/datenschutz.html#demo">What happens to the data</a>'>Keine Registrierung erforderlich. Bitte nur Websites testen, die Sie verwenden dürfen. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="beispiel-titel">
+    <div class="wrap">
+      <h2 class="sr-only" id="beispiel-titel">Beispiel: Fragio auf der Website eines Herstellers</h2>
+      <figure id="beispiel">
+        <div class="win">
+          <div class="win-bar">
+            <div class="win-tabs" data-no-i18n>
+              <button type="button" class="win-tab" data-tab="site" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#page"/></svg><span>Lüftungsgerät L 200</span></button>
+              <button type="button" class="win-tab" data-tab="doc" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg><span>Wartungsplan L 200.pdf</span></button>
+            </div>
+            <span class="win-note">Beispiel</span>
+          </div>
+          <div class="win-body">
+            <div class="views" data-no-i18n lang="de">
+              <div class="site-view" data-view="site" hidden>
+                <div class="sv-head"><b>Muster Lüftungstechnik</b><span class="on">Produkte</span><span>Service</span><span>Kontakt</span></div>
+                <div class="sv-main">
+                  <div class="sv-text">
+                    <p class="sv-title">Lüftungsgerät L 200</p>
+                    <p>Leises Wandgerät mit Wärmerückgewinnung für Wohnungen bis 140&nbsp;m². Die Filter wechseln Sie ohne Werkzeug von vorne.</p>
+                    <p class="sv-h">Downloads</p>
+                    <ul class="sv-files" data-src="docs">
+                      <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg>Datenblatt</li>
+                      <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg>Montageanleitung</li>
+                      <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg>Wartungsplan</li>
+                    </ul>
+                  </div>
+                  <div class="sv-image">
+                    <svg viewBox="0 0 320 400" aria-hidden="true">
+                      <path fill="#C9D3CB" d="M0 330h320v70H0z"/>
+                      <path fill="#B4C1B7" d="M78 0h34v74H78zM126 0h34v74h-34zM174 0h34v74h-34z"/>
+                      <path fill="#A3B2A7" d="M100 0h12v74h-12zM148 0h12v74h-12zM196 0h12v74h-12z"/>
+                      <path fill="#8FA095" d="M74 62h42v14H74zM122 62h42v14h-42zM170 62h42v14h-42z"/>
+                      <rect x="62" y="86" width="196" height="222" rx="5" fill="#AFBDB2"/>
+                      <rect x="52" y="74" width="196" height="222" rx="5" fill="#FDFEFC"/>
+                      <path fill="#E4EAE4" d="M236 74h7a5 5 0 0 1 5 5v212a5 5 0 0 1-5 5h-7z"/>
+                      <path fill="#D5DDD5" d="M52 212h184v1.6H52z"/>
+                      <rect x="70" y="94" width="58" height="30" rx="3" fill="#17332B"/>
+                      <text x="79" y="114.500" font-size="15" font-weight="600" fill="#DDF3E4" font-family="Arial, sans-serif">21 °C</text>
+                      <circle cx="142" cy="109" r="4" fill="#4FA777"/>
+                      <g fill="#D9E1D9"><rect x="70" y="232" width="148" height="4" rx="2"/><rect x="70" y="244" width="148" height="4" rx="2"/><rect x="70" y="256" width="148" height="4" rx="2"/><rect x="70" y="268" width="148" height="4" rx="2"/></g>
+                      <rect x="138" y="206" width="28" height="12" rx="6" fill="#C3CEC4"/>
+                      <text x="70" y="196" font-size="11" fill="#7C8C81" font-family="Arial, sans-serif">L 200</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="doc-view" data-view="doc">
+                <div class="paper paper-plan">
+                  <div class="pp-head"><b>Muster Lüftungstechnik</b><span>Wartungsplan</span></div>
+                  <p class="pp-title">Lüftungsgerät L 200</p>
+                  <p>Regelmäßige Wartung hält das Gerät leise und sparsam. Schalten Sie es vor allen Arbeiten am Hauptschalter aus.</p>
+                  <table>
+                    <thead><tr><th scope="col">Bauteil</th><th scope="col">Arbeit</th><th scope="col">Abstand</th></tr></thead>
+                    <tbody>
+                      <tr class="hit" data-src="wartung"><td>Filter</td><td>wechseln</td><td>alle 6 Monate</td></tr>
+                      <tr><td>Kondensatablauf</td><td>reinigen</td><td>alle 12 Monate</td></tr>
+                      <tr><td>Ventilatoren</td><td>auf Laufgeräusche prüfen</td><td>alle 12 Monate</td></tr>
+                      <tr class="hit" data-src="wartung"><td>Gesamtes Gerät</td><td>Wartung durch Fachbetrieb</td><td>alle 12 Monate</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="pp-h">Filter wechseln</p>
+                  <p>Frontklappe öffnen, beide Filter an der Lasche herausziehen und die neuen Filter mit dem Pfeil nach hinten einsetzen. Danach die Filteranzeige am Bedienfeld zurücksetzen.</p>
+                </div>
+              </div>
+            </div>
+            <div class="chat">
+              <div class="chat-head"><img src="/logo-mark-108.png" width="31" height="32" alt="" /><span>Fragio</span><span>KI-Assistent</span><span class="chat-note">Beispiel</span></div>
+              <div class="chat-log" id="beispiel-log" tabindex="-1" aria-live="polite" data-no-i18n>
+                <p class="q">Wie oft muss der Filter gewechselt werden?</p>
+                <div class="a"><p>Laut Wartungsplan alle sechs Monate. Das ganze Gerät wird einmal im Jahr von einem Fachbetrieb gewartet.</p></div>
+                <div class="src"><span class="src-label">Quelle</span><span class="src-item"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg>Wartungsplan L 200</span></div>
+              </div>
+              <div class="chat-pick" id="beispiel-fragen">
+                <p class="chat-pick-label">Andere Frage ansehen</p>
+                <button type="button" class="pick" aria-pressed="true" data-ex="wartung">Wie oft muss der Filter gewechselt werden?</button>
+                <button type="button" class="pick" aria-pressed="false" data-ex="docs">Wo finde ich die Montageanleitung?</button>
+                <button type="button" class="pick" aria-pressed="false" data-ex="farbe">Gibt es das Gerät auch in Schwarz?</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="caption">Website, Dokument und Antworten sind ein erfundenes Beispiel. Die blaue Markierung zeigt hier, woher die Antwort kommt. Fragio selbst verlinkt die Seite oder das Dokument.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <ul class="facts wrap">
+    <li>Auf Basis Ihrer Inhalte</li>
+    <li>Nachvollziehbare Quellen</li>
+    <li>Websites und PDF-Dokumente</li>
+    <li>Wöchentliche Aktualisierung</li>
+  </ul>
+
+  <section class="section ways">
+    <div class="wrap grid">
+      <h2>Das meiste steht schon auf Ihrer Website.</h2>
+      <p class="lead">Nur eben verteilt: auf Unterseiten, in Downloads, irgendwo in einem PDF. Wer etwas wissen will, klickt sich durch oder ruft an. Mit Fragio genügt eine Frage.</p>
+      <div class="way way-old">
+        <h3>Selbst suchen</h3>
+        <p>Website öffnen, Menü durchgehen, PDF herunterladen, die richtige Stelle suchen, am Ende doch anrufen.</p>
+      </div>
+      <div class="way">
+        <h3>Fragio fragen</h3>
+        <p>Frage stellen, Antwort lesen, Quelle öffnen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="wrap grid">
+      <h2 class="proof-title">Wenn Fragio etwas nicht weiß, soll es das sagen.</h2>
+      <div class="proof-text">
+        <p class="lead">Geantwortet wird nur aus Ihren Seiten und Dokumenten. Fehlt dort etwas, bekommen Besucher einen Hinweis und keine erfundene Auskunft. Fehlerfrei ist kein KI-System. Deshalb steht die Quelle dabei.</p>
+        <a class="text-link" href="/ehrlichkeitstest.html"><span>So prüfen Sie Fragio selbst</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+      </div>
+      <div class="proof-item">
+        <p class="q">Liest Fragio auch PDF-Dokumente?</p>
+        <p class="proof-a">Ja, Fragio liest auch verlinkte PDF-Dokumente ein und nutzt sie als Grundlage für Antworten — allerdings nur PDFs, die von der Website aus verlinkt sind.</p>
+        <div class="src"><span class="src-label">Quelle</span><a class="src-item" href="/funktionen.html">fragio.at/funktionen.html</a></div>
+      </div>
+      <div class="proof-item">
+        <p class="q">Unterstützt Fragio auch Telefonanrufe?</p>
+        <p class="proof-a">Das kann ich anhand der Website nicht beantworten. […]</p>
+        <p class="src src-none">Keine passende Stelle auf der Website</p>
+      </div>
+      <p class="proof-note">Zwei echte Antworten auf Fragen zu fragio.at, aufgezeichnet am 24. Dezember 2026. Die zweite ist gekürzt.</p>
+    </div>
+  </section>
+
+  <section class="section" id="funktionen">
+    <div class="wrap grid">
+      <h2 class="wide-title">Fragio arbeitet mit dem, was Sie schon haben.</h2>
+      <div class="feature-main">
+        <div class="shelf">
+          <p class="shelf-title"><b>Gelesene Inhalte</b><span>Beispiel</span></p>
+          <ul class="page-list">
+            <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#page"/></svg><span class="u">Lüftungsgerät L 200</span><span class="st">Seite</span></li>
+            <li class="is-source"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg><span class="u">Wartungsplan L 200</span><span class="st">PDF</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg><span class="u">Datenblatt L 200</span><span class="st">PDF</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#page"/></svg><span class="u">Ersatzteile bestellen</span><span class="st">Seite</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/icons.svg#page"/></svg><span class="u">Ansprechpartner im Service</span><span class="st">Seite</span></li>
+          </ul>
+        </div>
+        <h3>Ihre Seiten und PDFs reichen aus</h3>
+        <p>Fragio liest die öffentlichen Seiten Ihrer Website und die PDF-Dokumente, die dort verlinkt sind. Sie schreiben keine Antworten vor und pflegen nichts doppelt.</p>
+      </div>
+      <div class="feature-side">
+        <div>
+          <h3>Mit Link zur Quelle</h3>
+          <p>Zur Antwort gehört der Link auf die Seite oder das Dokument, aus dem sie stammt.</p>
+        </div>
+        <div>
+          <h3>Einmal pro Woche neu gelesen</h3>
+          <p>Ändern Sie etwas auf der Website, kennt Fragio es ab dem nächsten Durchlauf. Schlägt einer fehl, bleibt der bisherige Stand erhalten.</p>
+        </div>
+        <div>
+          <h3>Sie sehen, was fehlt</h3>
+          <p>Fragen ohne Antwort zeigen, welche Inhalte auf der Website fehlen. Gesammelt werden sie nur, wenn Besucher zustimmen.</p>
+          <p class="q q-open">Liefern Sie auch in die Schweiz?</p>
         </div>
       </div>
-      <div class="hero-chat" data-reveal="120">
-        <div class="chat-card">
-          <div class="chat-head"><span class="dot"></span><span class="chat-title" data-i18n-en="Fragio answers questions about fragio.at">Fragio beantwortet Fragen zu fragio.at</span><span class="chat-ai">KI</span></div>
-          <div class="chat-body">
-            <!-- Echte, unveränderte Antworten des Fragio-Bots auf die Inhalte dieser Website (Lauf vom 23.11.2026). -->
-            <div class="msg user" data-i18n-en="Which AI is behind it?">Welche KI steckt dahinter?</div>
-            <div class="msg bot" data-i18n-en='A language model from Anthropic (Claude Haiku 4.5) formulates the answers. The model only receives the question and matching text sections from the website and is instructed not to claim anything beyond them.<span class="src">Source: /ki-transparenz.html</span>'>Ein Sprachmodell von Anthropic (Claude Haiku 4.5) formuliert die Antworten. Das Modell bekommt nur die Frage und passende Textabschnitte von der Website und ist angewiesen, nichts darüber hinaus zu behaupten.<span class="src">Quelle: /ki-transparenz.html</span></div>
-            <div class="msg user" data-i18n-en="How many customers does Fragio have?">Wie viele Kunden hat Fragio?</div>
-            <div class="msg bot flag" data-i18n-en="I can't answer that based on the website. The context contains no information about the number of Fragio's customers.">Das kann ich anhand der Website nicht beantworten. Der Kontext enthält keine Informationen zur Anzahl der Kunden von Fragio.</div>
-            <p class="chat-foot">Genau das ist der Unterschied: keine erfundene Zahl, sondern ein ehrliches „weiß ich nicht".</p>
+    </div>
+  </section>
+
+  <section class="section tinted" id="einsatz">
+    <div class="wrap">
+      <h2>Was Ihre Besucher wissen wollen</h2>
+      <p class="lead">Jede Website hat ihre eigenen Fragen. Fünf erfundene Beispiele:</p>
+      <div class="cases" id="faelle">
+        <div class="case is-open">
+          <button type="button" aria-expanded="true"><small>Unternehmen und Hersteller</small><span class="q">Für wie große Wohnungen ist das L&nbsp;200 gedacht?</span></button>
+          <div class="case-body">
+            <div class="case-answer"><p>Für Wohnungen bis 140 m².</p><p class="src"><span class="src-label">Quelle</span><span class="src-item">Datenblatt L 200</span></p></div>
+            <div class="paper" style="--c:#1F5344">
+              <div class="pp-head"><b>Muster Lüftungstechnik</b><span>Datenblatt</span></div>
+              <p class="pp-title">Lüftungsgerät L 200</p>
+              <table>
+                <tbody>
+                  <tr class="hit"><td>Wohnfläche</td><td>bis 140 m²</td></tr>
+                  <tr><td>Luftmenge</td><td>60 bis 200 m³/h</td></tr>
+                  <tr><td>Maße (B × H × T)</td><td>600 × 680 × 290 mm</td></tr>
+                  <tr><td>Gewicht</td><td>31 kg</td></tr>
+                  <tr><td>Anschluss</td><td>4 × DN 125</td></tr>
+                  <tr><td>Netzspannung</td><td>230 V, 50 Hz</td></tr>
+                  <tr><td>Montage</td><td>Wand, innen</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="case">
+          <button type="button" aria-expanded="false"><small>Bildungseinrichtungen</small><span class="q">Welche Voraussetzungen brauche ich für den Kurs?</span></button>
+          <div class="case-body">
+            <div class="case-answer"><p>Sie müssen mindestens 16 Jahre alt sein und Deutsch auf Niveau B1 sprechen.</p><p class="src"><span class="src-label">Quelle</span><span class="src-item">Kursbeschreibung</span></p></div>
+            <div class="paper paper-course" style="--c:#B5402B">
+              <div class="pp-banner"><span>Volkshochschule Musterstadt</span><p class="pp-title">Deutsch für den Beruf</p></div>
+              <table><tbody><tr><td>Beginn</td><td>Montag, 9. März, 18 Uhr</td></tr><tr><td>Dauer</td><td>12 Abende</td></tr><tr><td>Ort</td><td>Raum 204, 2. Stock</td></tr></tbody></table>
+              <p>Sie üben Gespräche mit Kunden, schreiben E-Mails und lernen Fachwörter aus Ihrem Beruf.</p>
+              <p data-i18n-en="&lt;mark&gt;The course is open to anyone aged 16 or over who speaks German at level B1.&lt;/mark&gt; If you are unsure about your level, please come to our advisory session."><mark>Teilnehmen kann, wer mindestens 16 Jahre alt ist und Deutsch auf Niveau B1 spricht.</mark> Sind Sie sich beim Niveau nicht sicher, kommen Sie bitte in unsere Beratung.</p>
+            </div>
+          </div>
+        </div>
+        <div class="case">
+          <button type="button" aria-expanded="false"><small>Gemeinden</small><span class="q">Wo melde ich meinen Hund an?</span></button>
+          <div class="case-body">
+            <div class="case-answer"><p>Im Bürgerservice im Gemeindeamt oder mit dem Formular auf der Website.</p><p class="src"><span class="src-label">Quelle</span><span class="src-item">Hunde anmelden</span></p></div>
+            <div class="paper paper-serif" style="--c:#24425F">
+              <div class="pp-head"><b>Gemeinde Musterdorf</b><span>Bürgerservice</span></div>
+              <p class="pp-title">Hunde anmelden</p>
+              <p>Hunde müssen angemeldet werden, sobald sie drei Monate alt sind. Bei einem Umzug gilt eine Frist von einem Monat.</p>
+              <p data-i18n-en="&lt;mark&gt;You can register at the citizens’ office in the town hall or with the form below.&lt;/mark&gt; Please bring proof of the microchip and your liability insurance."><mark>Die Anmeldung ist im Bürgerservice im Gemeindeamt oder mit dem Formular unten möglich.</mark> Bringen Sie bitte den Nachweis über den Chip und die Haftpflichtversicherung mit.</p>
+              <p class="pp-h">Öffnungszeiten</p>
+              <p>Montag bis Freitag 8 bis 12 Uhr, Dienstag auch 14 bis 18 Uhr</p>
+            </div>
+          </div>
+        </div>
+        <div class="case">
+          <button type="button" aria-expanded="false"><small>Hotels und Tourismus</small><span class="q">Bis wann muss ich auschecken?</span></button>
+          <div class="case-body">
+            <div class="case-answer"><p>Am Abreisetag bis 10.30 Uhr. Ihr Gepäck können Sie danach an der Rezeption lassen.</p><p class="src"><span class="src-label">Quelle</span><span class="src-item">Von A bis Z</span></p></div>
+            <div class="paper paper-serif paper-hotel" style="--c:#6B2E3A">
+              <div class="pp-head"><b>Hotel Musterhof</b></div>
+              <p class="pp-title">Von A bis Z</p>
+              <dl>
+                <div class="hit"><dt>Abreise</dt><dd>Bitte geben Sie Ihr Zimmer bis 10.30 Uhr frei. Ihr Gepäck bewahren wir gerne an der Rezeption auf.</dd></div>
+                <div><dt>Frühstück</dt><dd>Täglich von 7 bis 10 Uhr im Wintergarten.</dd></div>
+                <div><dt>Parken</dt><dd>Der Parkplatz hinter dem Haus ist für Gäste kostenlos.</dd></div>
+                <div><dt>Sauna</dt><dd>Von 15 bis 21 Uhr. Handtücher liegen bereit.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="case">
+          <button type="button" aria-expanded="false"><small>Verbände und Vereine</small><span class="q">Was kostet die Mitgliedschaft?</span></button>
+          <div class="case-body">
+            <div class="case-answer"><p>48 Euro im Jahr, für Jugendliche unter 18 Jahren 20 Euro.</p><p class="src"><span class="src-label">Quelle</span><span class="src-item">Beitragsordnung</span></p></div>
+            <div class="paper" style="--c:#7A5A12">
+              <div class="pp-head"><b>Sportverein Musterstadt</b><span>Beitragsordnung</span></div>
+              <p class="pp-title">Beiträge</p>
+              <p class="pp-h">§ 1 Grundsatz</p>
+              <p>Alle Mitglieder zahlen einen Jahresbeitrag. Ehrenmitglieder sind davon befreit.</p>
+              <p class="pp-h">§ 2 Höhe</p>
+              <p data-i18n-en="&lt;mark&gt;The annual fee is 48 euros, or 20 euros for members under 18.&lt;/mark&gt; Families pay no more than 110 euros."><mark>Der Beitrag beträgt 48 Euro im Jahr, für Jugendliche unter 18 Jahren 20 Euro.</mark> Familien zahlen zusammen höchstens 110 Euro.</p>
+              <p class="pp-h">§ 3 Fälligkeit</p>
+              <p>Der Beitrag ist bis 31. März zu bezahlen.</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- VALUE BAND -->
-  <section class="band">
-    <div class="wrap"><p class="band-text">Keine erfundenen Antworten. Fragio arbeitet ausschließlich mit den Inhalten einer Website — und nennt die Seite, aus der die Antwort kommt.</p></div>
-  </section>
-
-  <!-- DREI GRUNDSÄTZE -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 data-reveal>Drei Grundsätze</h2>
-          <p class="section-sub" data-reveal="60">Woran sich Fragio hält.</p>
-        </div>
-        <a href="/funktionen.html" class="link-more" data-reveal="60">Alle Funktionen →</a>
-      </div>
-      <div class="grid-3">
-        <article class="card" data-lift data-reveal>
-          <h3>Nur aus der Website</h3>
-          <p>Fragio nutzt kein allgemeines Internetwissen, sondern die eingelesenen Seiten.</p>
-        </article>
-        <article class="card" data-lift data-reveal="70">
-          <h3>Mit Quelle</h3>
-          <p>Zu jeder Antwort gibt es einen Link zur Seite, auf der sie steht.</p>
-        </article>
-        <article class="card" data-lift data-reveal="140">
-          <h3>Ehrlich bei Lücken</h3>
-          <p>Fehlt eine Information, ist Fragio darauf ausgelegt, das zu sagen — gerade bei Preisen, Adressen und Terminen.</p>
-        </article>
-      </div>
-      <p class="section-sub" data-reveal="180" style="margin-top:24px">Fehler sind trotzdem möglich. Deshalb steht bei jeder Antwort die Quelle zum Nachprüfen. <a href="/funktionen.html#grenzen">Grenzen ansehen →</a></p>
+  <section class="section" id="ablauf">
+    <div class="wrap grid">
+      <h2 class="side-title">So kommt Fragio auf Ihre Website</h2>
+      <ol class="path">
+        <li><h3>Adresse eingeben</h3><p>Fragio liest die öffentlichen Seiten und die verlinkten PDFs. An Ihrer Website ändert sich dabei nichts.</p></li>
+        <li><h3>Fragen stellen</h3><p>Am besten die, die Ihre Besucher wirklich haben. Prüfen Sie die Antworten und öffnen Sie die Quellen.</p></li>
+        <li><h3>Einsatz besprechen</h3><p>Wenn Sie zufrieden sind, schreiben Sie mir. Umfang und Einbau als Chatfenster klären wir persönlich.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="cta">
-    <div class="wrap cta-inner">
-      <div>
-        <h2 data-reveal>Sehen Sie selbst.</h2>
-        <p data-reveal="60">Stellen Sie Fragio Fragen, auch solche, auf die es keine Antwort geben kann.</p>
+  <section class="section" id="preise">
+    <div class="wrap grid">
+      <h2 class="wide-title">Was kostet Fragio?</h2>
+      <!-- Tarife werden zentral in /preise.config.js gepflegt und erscheinen erst nach Freigabe. -->
+      <div class="plans" id="tarife" hidden data-no-i18n></div>
+      <div class="offer-demo">
+        <h3>Der Test ist kostenlos</h3>
+        <dl class="limits-list">
+          <div><dt>Seiten Ihrer Website</dt><dd>bis zu 50</dd></div>
+          <div><dt>PDF-Dokumente</dt><dd>bis zu 3</dd></div>
+          <div><dt>Fragen pro Test</dt><dd>20</dd></div>
+          <div><dt>Testdaten gelöscht nach</dt><dd>höchstens 24 Stunden</dd></div>
+        </dl>
+        <a class="btn btn-primary" href="/testen.html">Website kostenlos testen</a>
       </div>
-      <div class="btn-row" data-reveal="120">
-        <a href="/testen.html" class="btn btn-accent">Ausprobieren</a>
+      <div class="offer-use">
+        <h3>Der Einsatz hängt von Ihrer Website ab</h3>
+        <p>Eine Gemeinde mit 800 Seiten braucht etwas anderes als ein Verein mit zwölf. Schreiben Sie kurz, um welche Website es geht und welche Fragen dort oft kommen. Sie bekommen eine persönliche Antwort.</p>
+        <a class="btn btn-secondary" href="/kontakt.html#einsatz">Einsatz besprechen</a>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="fragen" style="padding-top:0">
+    <div class="wrap grid">
+      <div class="faq-side">
+        <h2>Häufige Fragen</h2>
+        <a class="text-link" href="/faq.html"><span>Alle Fragen ansehen</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Wie funktioniert Fragio?</summary><p>Fragio liest die öffentlichen Seiten einer Website und zerlegt den Text in Abschnitte. Zu einer Frage werden die passenden Abschnitte gesucht. Ein Sprachmodell formuliert daraus die Antwort und nennt die Quelle.</p></details>
+        <details class="faq-item"><summary>Welche Websites kann ich testen?</summary><p>Öffentlich erreichbare Websites, die Ihre eigenen sind oder die Sie dafür verwenden dürfen. Inhalte hinter einem Login liest Fragio nicht. Sperrt eine Website automatische Zugriffe, ist kein Test möglich.</p></details>
+        <details class="faq-item"><summary>Kann Fragio PDF-Dokumente lesen?</summary><p>Ja, wenn sie auf der Website verlinkt sind und auslesbaren Text enthalten. Eingescannte Seiten ohne Text kann Fragio nicht lesen. In der Demo sind es bis zu 3 Dokumente.</p></details>
+        <details class="faq-item"><summary>Was passiert, wenn Fragio keine Antwort kennt?</summary><p>Fragio ist darauf ausgelegt, das offen zu sagen, statt eine Antwort zu erfinden. Ganz ausschließen lassen sich Fehler bei keinem KI-System.</p></details>
+        <details class="faq-item"><summary>Wie werden Inhalte aktualisiert?</summary><p>Im laufenden Einsatz wird die Website einmal pro Woche neu eingelesen. Schlägt ein Durchlauf fehl, bleibt der bisherige Stand erhalten.</p></details>
+        <details class="faq-item"><summary>Kann Fragio in bestehende Websites integriert werden?</summary><p>Fragio ist als Chatfenster gebaut, das über ein kurzes Skript in eine bestehende Seite eingefügt wird. Ob das zu Ihrer Website passt, klären wir gemeinsam vor einem Einsatz.</p></details>
+        <details class="faq-item"><summary>Wo werden Daten verarbeitet?</summary><p data-i18n-en='Reading and searching run on a server in Vienna. To formulate the answer, the question and matching text excerpts are sent to Anthropic in the USA. Details are under <a href="/ki-transparenz.html">AI &amp; data</a>.'>Das Einlesen und die Suche laufen auf einem Server in Wien. Zur Formulierung der Antwort werden die Frage und passende Textausschnitte an Anthropic in den USA übermittelt. Einzelheiten stehen unter <a href="/ki-transparenz.html">KI &amp; Daten</a>.</p></details>
+        <details class="faq-item"><summary>Benötige ich für die Demo ein Benutzerkonto?</summary><p>Nein. Sie geben nur die Adresse der Website ein.</p></details>
+        <details class="faq-item"><summary>Was kostet der dauerhafte Einsatz?</summary><p data-i18n-en='That depends on the size of the website and how it is used. Write to me briefly via the <a href="/kontakt.html#einsatz">contact page</a> and you will receive a personal answer.'>Das hängt von der Website und der Nutzung ab. Schreiben Sie mir kurz über die <a href="/kontakt.html#einsatz">Kontaktseite</a>, dann erhalten Sie eine persönliche Antwort.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section closing">
+    <div class="wrap grid">
+      <div class="closing-text">
+        <h2>Welche Fragen beantwortet Ihre Website?</h2>
+        <p class="lead">Geben Sie die Adresse ein und stellen Sie die Frage, die Sie am Telefon am häufigsten hören.</p>
+      </div>
+      <form class="url-form closing-action" action="/testen.html" method="get" novalidate data-url-form>
+        <label for="end-url">Adresse Ihrer Website</label>
+        <div class="url-row">
+          <input class="input" id="end-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.ihre-website.de" />
+          <button type="submit" class="btn btn-primary">Website kostenlos testen</button>
+        </div>
+        <p class="field-error" hidden role="alert"></p>
+        <p class="form-hint" data-i18n-en='No registration required. Please only test websites you are allowed to use. <a href="/datenschutz.html#demo">What happens to the data</a>'>Keine Registrierung erforderlich. Bitte nur Websites testen, die Sie verwenden dürfen. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
+      </form>
     </div>
   </section>
 </main>
 
+<!-- footer:start -->
 <footer class="site-footer">
-  <div class="wrap footer-grid">
+  <div class="wrap grid">
     <div class="footer-brand">
-      <span class="brand-name">Fragio</span>
-      <p>Fragio – ein KI-Chatbot, der nur sagt, was auf einer Website steht.</p>
+      <a href="/" class="brand" aria-label="Fragio Startseite">
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
+        <span>Fragio</span>
+      </a>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
     </div>
-    <div>
-      <p class="footer-h">Projekt</p>
+    <nav class="footer-col" aria-label="Produkt">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
       <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div>
-      <p class="footer-h">Transparenz</p>
       <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/ueber.html">Über</a>
+      <a href="/ueber.html">Über Fragio</a>
       <a href="/kontakt.html">Kontakt</a>
-    </div>
-    <div>
-      <p class="footer-h">Rechtliches</p>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
       <a href="/impressum.html">Impressum</a>
       <a href="/datenschutz.html">Datenschutz</a>
-    </div>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Fragio</span></div>
 </footer>
-
-<script src="/site.js" defer></script>
+<!-- footer:end -->
+<script src="/preise.config.js" defer></script>
 <script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 </body>
 </html>

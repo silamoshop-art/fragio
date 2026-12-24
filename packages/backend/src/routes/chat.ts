@@ -24,7 +24,7 @@ import {
   shouldWarnQuota,
   type BotRow,
 } from "../db/repo.js";
-import { answerQuestion } from "../rag/answer.js";
+import { answerQuestion, looksLikeNonAnswer } from "../rag/answer.js";
 import { isOriginAllowed, parseAllowedOrigins, isFragioOrigin } from "../util/origin.js";
 import { sha256 } from "../util/id.js";
 import { config } from "../config.js";
@@ -246,11 +246,15 @@ export async function chatRoutes(app: FastifyInstance): Promise<void> {
             signal: abort.signal,
           },
         );
+        let full = "";
         for await (const piece of stream) {
           if (abort.signal.aborted) break;
+          full += piece;
           send("token", { t: piece });
         }
-        send("done", {});
+        // noAnswer: die Antwort sagt inhaltlich „steht nicht auf der Website" — dann
+        // darf die Oberfläche keine durchsuchten Seiten als Beleg anzeigen.
+        send("done", { noAnswer: looksLikeNonAnswer(full) });
       } catch (err) {
         request.log.error(err);
         send("error", { message: "Bei der Antwortgenerierung ist ein Fehler aufgetreten." });

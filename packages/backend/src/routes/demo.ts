@@ -176,6 +176,10 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
         (p) => {
           if (p.phase === "crawling" && p.currentUrl) {
             send("progress", { url: p.currentUrl, fetched: p.fetched });
+          } else if (p.phase === "indexing") {
+            // Nach dem Lesen folgt das Aufbereiten — ohne dieses Signal sähe die Demo
+            // in dieser Zeit aus, als wäre sie hängen geblieben.
+            send("phase", { phase: "indexing", url: p.currentUrl });
           }
         },
         { maxPdfs: DEMO_MAX_PDFS, publicOnly: true },
@@ -196,12 +200,11 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
         /* ignore */
       }
       if (!done) {
-        const msg = (err as Error).message || "Website konnte nicht eingelesen werden.";
         request.log.warn({ err }, "Demo-Crawl fehlgeschlagen");
         send("error", {
           message:
-            "Die Website konnte nicht eingelesen werden — sie ist evtl. nicht erreichbar, " +
-            "blockiert automatisierte Zugriffe oder enthält zu wenig Text. (" + msg + ")",
+            "Die Website konnte nicht gelesen werden. Möglicherweise ist sie nicht erreichbar, " +
+            "sperrt automatische Zugriffe oder enthält zu wenig Text.",
         });
       }
     } finally {

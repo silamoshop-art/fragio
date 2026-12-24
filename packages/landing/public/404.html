@@ -3,36 +3,82 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Seite nicht gefunden — Fragio</title>
+<title>Seite nicht gefunden – Fragio</title>
 <meta name="robots" content="noindex,follow" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
-<style>
-  .util { min-height: 100svh; display: grid; place-items: center; padding: 40px 24px; text-align: center; }
-  .util .inner { max-width: 540px; }
-  .util .brand { justify-content: center; margin: 0 0 32px; }
-  .util .err-code { font-size: clamp(64px, 14vw, 108px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--accent); margin: 0 0 4px; }
-  .util .btn-row { justify-content: center; margin-top: 30px; }
-</style>
 </head>
 <body>
-  <main class="util">
-    <div class="inner">
+<!-- header:start -->
+<a href="#main" class="skip-link">Zum Inhalt springen</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="brand" aria-label="Fragio Startseite">
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
+      <span>Fragio</span>
+    </a>
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
+      <a href="/funktionen.html">Funktionen</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
+      <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
+    </div>
+  </div>
+</header>
+<!-- header:end -->
+
+<main id="main">
+<div class="wrap page-body">
+    <div class="page-head">
+      <h1>Diese Seite gibt es nicht.</h1>
+      <p class="lead">Der Link ist vielleicht veraltet oder enthält einen Tippfehler. Von der Startseite aus finden Sie alles Weitere.</p>
+      <div class="btn-row" style="margin-top:32px"><a class="btn btn-primary" href="/">Zur Startseite</a><a class="btn btn-secondary" href="/kontakt.html">Kontakt</a></div>
+    </div>
+  </div>
+</main>
+
+<!-- footer:start -->
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="footer-brand">
       <a href="/" class="brand" aria-label="Fragio Startseite">
-        <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
         <span>Fragio</span>
       </a>
-      <p class="err-code" aria-hidden="true">404</p>
-      <h1>Diese Seite gibt es nicht.</h1>
-      <p class="lead" style="margin:16px auto 0;max-width:420px;text-align:center">Der Link ist vielleicht veraltet oder enthält einen Tippfehler. Von der Startseite aus finden Sie alles Weitere.</p>
-      <div class="btn-row">
-        <a href="/" class="btn btn-primary">Zur Startseite</a>
-        <a href="/kontakt.html" class="btn btn-ghost">Kontakt</a>
-      </div>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
     </div>
-  </main>
+    <nav class="footer-col" aria-label="Produkt">
+      <a href="/funktionen.html">Funktionen</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
+      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
+      <a href="/ki-transparenz.html">KI &amp; Daten</a>
+      <a href="/ueber.html">Über Fragio</a>
+      <a href="/kontakt.html">Kontakt</a>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
+  </div>
+</footer>
+<!-- footer:end -->
+<script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 </body>
 </html>

@@ -132,8 +132,8 @@ export async function buildServer() {
       }
     });
   }
-  // 301-Weiterleitungen (viele eingehende Links): Preise -> Start, Ablauf -> Funktionen#technik.
-  app.get("/preise.html", (_req, reply) => reply.code(301).redirect("/"));
+  // 301-Weiterleitungen (viele eingehende Links): Preise -> Startseite (Abschnitt Preise), Ablauf -> Funktionen#technik.
+  app.get("/preise.html", (_req, reply) => reply.code(301).redirect("/#preise"));
   app.get("/ablauf.html", (_req, reply) => reply.code(301).redirect("/funktionen.html#technik"));
 
   // Hochgeladene Kunden-Logos unter /logos/. Sicherheits-Header neutralisieren
@@ -171,7 +171,19 @@ export async function buildServer() {
   await app.register(fastifyStatic, {
     root: path.join(config.repoRoot, "packages", "landing", "public"),
     prefix: "/",
-    setHeaders: (res) => {
+    cacheControl: false, // sonst überschreibt das Plugin den Wert unten mit max-age=0
+    setHeaders: (res, filePath) => {
+      // Schriften ändern sich nie unter gleichem Namen. Übrige Dateien kurz cachen:
+      // sonst zählt jede davon bei jedem Seitenwechsel gegen das Anfrage-Limit pro IP.
+      // HTML wird immer geprüft, damit Textänderungen sofort sichtbar sind.
+      res.setHeader(
+        "Cache-Control",
+        filePath.endsWith(".woff2")
+          ? "public, max-age=31536000, immutable"
+          : /\.(css|js|svg|png|ico)$/.test(filePath)
+            ? "public, max-age=600"
+            : "public, max-age=0",
+      );
       res.setHeader("Content-Security-Policy", landingCsp);
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("X-Frame-Options", "DENY");

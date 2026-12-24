@@ -3,132 +3,137 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>FAQ — Fragio</title>
-<meta name="description" content="Häufige Fragen zum Softwareprojekt Fragio: Woher die Antworten kommen, welche KI dahintersteckt und was mit Eingaben passiert." />
+<title>Häufige Fragen zum KI-Chatbot für Websites – Fragio</title>
+<meta name="description" content="Antworten zu Funktionsweise, Demo, PDF-Dokumenten, Quellenangaben, Aktualisierung, Einbindung und Datenverarbeitung von Fragio." />
 <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://fragio.at/faq.html" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
-<meta property="og:title" content="FAQ — Fragio" />
-<meta property="og:description" content="Häufige Fragen zum Softwareprojekt Fragio." />
+<meta property="og:title" content="Häufige Fragen zum KI-Chatbot für Websites – Fragio" />
+<meta property="og:description" content="Antworten zu Funktionsweise, Demo, PDF-Dokumenten, Quellenangaben, Aktualisierung, Einbindung und Datenverarbeitung von Fragio." />
 <meta property="og:url" content="https://fragio.at/faq.html" />
 <meta property="og:locale" content="de_AT" />
+<meta property="og:image" content="https://fragio.at/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de-AT","mainEntity":[{"@type":"Question","name":"Was ist Fragio?","acceptedAnswer":{"@type":"Answer","text":"Ein KI-Chatbot für Websites, der darauf ausgelegt ist, Fragen nur aus den Inhalten einer Website zu beantworten, mit Quellenangabe."}},{"@type":"Question","name":"Wie funktioniert Fragio?","acceptedAnswer":{"@type":"Answer","text":"Fragio liest die öffentlichen Seiten einer Website und zerlegt den Text in Abschnitte. Zu einer Frage werden die passenden Abschnitte gesucht. Ein Sprachmodell formuliert daraus die Antwort und nennt die Quelle."}},{"@type":"Question","name":"Woher kommen die Antworten?","acceptedAnswer":{"@type":"Answer","text":"Aus den eingelesenen Seiten einer Website und den dort verlinkten PDF-Dokumenten. Allgemeines Internetwissen nutzt Fragio nicht."}},{"@type":"Question","name":"Was passiert, wenn Fragio keine Antwort kennt?","acceptedAnswer":{"@type":"Answer","text":"Fragio ist darauf ausgelegt, das offen zu sagen, statt eine Antwort zu erfinden. Ganz ausschließen lassen sich Fehler bei keinem KI-System."}},{"@type":"Question","name":"Kann Fragio sich irren?","acceptedAnswer":{"@type":"Answer","text":"Ja. Kein KI-System ist fehlerfrei. Deshalb gehört die Quelle zur Antwort, damit Sie nachlesen können."}},{"@type":"Question","name":"Welche Websites kann ich testen?","acceptedAnswer":{"@type":"Answer","text":"Öffentlich erreichbare Websites, die Ihre eigenen sind oder die Sie dafür verwenden dürfen. Inhalte hinter einem Login liest Fragio nicht. Sperrt eine Website automatische Zugriffe, ist kein Test möglich."}},{"@type":"Question","name":"Kann Fragio PDF-Dokumente lesen?","acceptedAnswer":{"@type":"Answer","text":"Ja, wenn sie auf der Website verlinkt sind und auslesbaren Text enthalten. Eingescannte Seiten ohne Text kann Fragio nicht lesen. In der Demo sind es bis zu 3 Dokumente."}},{"@type":"Question","name":"Benötige ich für die Demo ein Benutzerkonto?","acceptedAnswer":{"@type":"Answer","text":"Nein. Sie geben nur die Adresse der Website ein."}},{"@type":"Question","name":"Was passiert mit meinen Eingaben beim Ausprobieren?","acceptedAnswer":{"@type":"Answer","text":"Die Frage und passende Textausschnitte werden zur Beantwortung an Anthropic übermittelt. Einzelheiten stehen in der Datenschutzerklärung. Bitte keine persönlichen Daten eingeben."}},{"@type":"Question","name":"Kann Fragio in bestehende Websites integriert werden?","acceptedAnswer":{"@type":"Answer","text":"Fragio ist als Chatfenster gebaut, das über ein kurzes Skript in eine bestehende Seite eingefügt wird. Ob das zu Ihrer Website passt, klären wir gemeinsam vor einem Einsatz."}},{"@type":"Question","name":"Wie werden Inhalte aktualisiert?","acceptedAnswer":{"@type":"Answer","text":"Im laufenden Einsatz wird die Website einmal pro Woche neu eingelesen. Schlägt ein Durchlauf fehl, bleibt der bisherige Stand erhalten."}},{"@type":"Question","name":"Was kostet der dauerhafte Einsatz?","acceptedAnswer":{"@type":"Answer","text":"Das hängt von der Website und der Nutzung ab. Schreiben Sie mir kurz über die Kontaktseite, dann erhalten Sie eine persönliche Antwort."}},{"@type":"Question","name":"Welche KI steckt dahinter?","acceptedAnswer":{"@type":"Answer","text":"Ein Sprachmodell von Anthropic. Details stehen unter KI & Daten."}},{"@type":"Question","name":"Wo werden Daten verarbeitet?","acceptedAnswer":{"@type":"Answer","text":"Das Einlesen und die Suche laufen auf einem Server in Wien. Zur Formulierung der Antwort werden die Frage und passende Textausschnitte an Anthropic in den USA übermittelt. Einzelheiten stehen unter KI & Daten."}},{"@type":"Question","name":"Gibt es Cookies oder Tracking?","acceptedAnswer":{"@type":"Answer","text":"Nein."}},{"@type":"Question","name":"Wer entwickelt Fragio?","acceptedAnswer":{"@type":"Answer","text":"Fragio wird von Peter Obermüller entwickelt. Angaben zum Medieninhaber stehen im Impressum."}},{"@type":"Question","name":"Wie kann ich Feedback geben?","acceptedAnswer":{"@type":"Answer","text":"Über die Kontaktseite. Hinweise auf falsche Antworten sind besonders willkommen."}}]}
+</script>
 </head>
 <body>
+<!-- header:start -->
 <a href="#main" class="skip-link">Zum Inhalt springen</a>
-
 <header class="site-header">
-  <nav class="nav" aria-label="Hauptnavigation">
+  <div class="wrap nav">
     <a href="/" class="brand" aria-label="Fragio Startseite">
-      <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
       <span>Fragio</span>
     </a>
-    <button class="nav-toggle" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-links">
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
       <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
-      <a href="/testen.html" class="btn btn-primary btn-sm">Ausprobieren</a>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
     </div>
-  </nav>
+  </div>
 </header>
+<!-- header:end -->
 
 <main id="main">
-  <section class="section">
-    <div class="wrap" style="max-width:820px">
-      <div class="page-head">
-        <h1 data-reveal data-i18n-en="Frequently asked questions">Häufige Fragen</h1>
+<div class="wrap page-body">
+    <div class="page-head"><h1>Häufige Fragen</h1></div>
+    <section class="grid">
+      <h2 class="faq-side" style="font-size:var(--t-h3);line-height:1.35">Fragio und die Antworten</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Was ist Fragio?</summary><p>Ein KI-Chatbot für Websites, der darauf ausgelegt ist, Fragen nur aus den Inhalten einer Website zu beantworten, mit Quellenangabe.</p></details>
+        <details class="faq-item"><summary>Wie funktioniert Fragio?</summary><p>Fragio liest die öffentlichen Seiten einer Website und zerlegt den Text in Abschnitte. Zu einer Frage werden die passenden Abschnitte gesucht. Ein Sprachmodell formuliert daraus die Antwort und nennt die Quelle.</p></details>
+        <details class="faq-item"><summary>Woher kommen die Antworten?</summary><p>Aus den eingelesenen Seiten einer Website und den dort verlinkten PDF-Dokumenten. Allgemeines Internetwissen nutzt Fragio nicht.</p></details>
+        <details class="faq-item"><summary>Was passiert, wenn Fragio keine Antwort kennt?</summary><p>Fragio ist darauf ausgelegt, das offen zu sagen, statt eine Antwort zu erfinden. Ganz ausschließen lassen sich Fehler bei keinem KI-System.</p></details>
+        <details class="faq-item"><summary>Kann Fragio sich irren?</summary><p>Ja. Kein KI-System ist fehlerfrei. Deshalb gehört die Quelle zur Antwort, damit Sie nachlesen können.</p></details>
       </div>
+    </section>
+    <section class="grid" style="margin-top:clamp(48px,5vw,72px)">
+      <h2 class="faq-side" style="font-size:var(--t-h3);line-height:1.35">Demo</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Welche Websites kann ich testen?</summary><p>Öffentlich erreichbare Websites, die Ihre eigenen sind oder die Sie dafür verwenden dürfen. Inhalte hinter einem Login liest Fragio nicht. Sperrt eine Website automatische Zugriffe, ist kein Test möglich.</p></details>
+        <details class="faq-item"><summary>Kann Fragio PDF-Dokumente lesen?</summary><p>Ja, wenn sie auf der Website verlinkt sind und auslesbaren Text enthalten. Eingescannte Seiten ohne Text kann Fragio nicht lesen. In der Demo sind es bis zu 3 Dokumente.</p></details>
+        <details class="faq-item"><summary>Benötige ich für die Demo ein Benutzerkonto?</summary><p>Nein. Sie geben nur die Adresse der Website ein.</p></details>
+        <details class="faq-item"><summary>Was passiert mit meinen Eingaben beim Ausprobieren?</summary><p data-i18n-en='The question and matching text excerpts are sent to Anthropic to generate the answer. Details are in the <a href="/datenschutz.html#demo">privacy policy</a>. Please do not enter personal data.'>Die Frage und passende Textausschnitte werden zur Beantwortung an Anthropic übermittelt. Einzelheiten stehen in der <a href="/datenschutz.html#demo">Datenschutzerklärung</a>. Bitte keine persönlichen Daten eingeben.</p></details>
+      </div>
+    </section>
+    <section class="grid" style="margin-top:clamp(48px,5vw,72px)">
+      <h2 class="faq-side" style="font-size:var(--t-h3);line-height:1.35">Einsatz auf der eigenen Website</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Kann Fragio in bestehende Websites integriert werden?</summary><p>Fragio ist als Chatfenster gebaut, das über ein kurzes Skript in eine bestehende Seite eingefügt wird. Ob das zu Ihrer Website passt, klären wir gemeinsam vor einem Einsatz.</p></details>
+        <details class="faq-item"><summary>Wie werden Inhalte aktualisiert?</summary><p>Im laufenden Einsatz wird die Website einmal pro Woche neu eingelesen. Schlägt ein Durchlauf fehl, bleibt der bisherige Stand erhalten.</p></details>
+        <details class="faq-item"><summary>Was kostet der dauerhafte Einsatz?</summary><p data-i18n-en='That depends on the size of the website and how it is used. Write to me briefly via the <a href="/kontakt.html#einsatz">contact page</a> and you will receive a personal answer.'>Das hängt von der Website und der Nutzung ab. Schreiben Sie mir kurz über die <a href="/kontakt.html#einsatz">Kontaktseite</a>, dann erhalten Sie eine persönliche Antwort.</p></details>
+      </div>
+    </section>
+    <section class="grid" style="margin-top:clamp(48px,5vw,72px)">
+      <h2 class="faq-side" style="font-size:var(--t-h3);line-height:1.35">Daten und Hintergrund</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Welche KI steckt dahinter?</summary><p data-i18n-en='A language model from Anthropic. Details are under <a href="/ki-transparenz.html">AI &amp; data</a>.'>Ein Sprachmodell von Anthropic. Details stehen unter <a href="/ki-transparenz.html">KI &amp; Daten</a>.</p></details>
+        <details class="faq-item"><summary>Wo werden Daten verarbeitet?</summary><p data-i18n-en='Reading and searching run on a server in Vienna. To formulate the answer, the question and matching text excerpts are sent to Anthropic in the USA. Details are under <a href="/ki-transparenz.html">AI &amp; data</a>.'>Das Einlesen und die Suche laufen auf einem Server in Wien. Zur Formulierung der Antwort werden die Frage und passende Textausschnitte an Anthropic in den USA übermittelt. Einzelheiten stehen unter <a href="/ki-transparenz.html">KI &amp; Daten</a>.</p></details>
+        <details class="faq-item"><summary>Gibt es Cookies oder Tracking?</summary><p>Nein.</p></details>
+        <details class="faq-item"><summary>Wer entwickelt Fragio?</summary><p>Fragio wird von Peter Obermüller entwickelt. Angaben zum Medieninhaber stehen im Impressum.</p></details>
+        <details class="faq-item"><summary>Wie kann ich Feedback geben?</summary><p>Über die Kontaktseite. Hinweise auf falsche Antworten sind besonders willkommen.</p></details>
+      </div>
+    </section>
+  </div>
 
-      <div class="faq-list" data-reveal="100">
-        <details class="faq-item">
-          <summary data-i18n-en="What is Fragio?">Was ist Fragio?</summary>
-          <p data-i18n-en="An AI chatbot designed to answer questions only from the content of a website, with a source.">Ein KI-Chatbot, der darauf ausgelegt ist, Fragen nur aus den Inhalten einer Website zu beantworten, mit Quellenangabe.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Where do the answers come from?">Woher kommen die Antworten?</summary>
-          <p data-i18n-en="From the read-in pages of a website, on request also from linked PDFs. Fragio does not use general internet knowledge.">Aus den eingelesenen Seiten einer Website, auf Wunsch auch aus verlinkten PDFs. Allgemeines Internetwissen nutzt Fragio nicht.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="What happens if the answer isn't on the website?">Was passiert, wenn die Antwort nicht auf der Website steht?</summary>
-          <p data-i18n-en="Fragio is designed to say so openly. That's exactly what the honesty test checks.">Fragio ist darauf ausgelegt, das offen zu sagen. Genau das prüft der Ehrlichkeitstest.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Can Fragio be wrong?">Kann Fragio sich irren?</summary>
-          <p data-i18n-en="Yes. No AI system is error-free. That's why every answer includes the source.">Ja. Kein KI-System ist fehlerfrei. Deshalb steht bei jeder Antwort die Quelle.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Which AI is behind it?">Welche KI steckt dahinter?</summary>
-          <p data-i18n-en='A language model from Anthropic. Details are under <a href="/ki-transparenz.html">AI &amp; data</a>.'>Ein Sprachmodell von Anthropic. Details stehen unter <a href="/ki-transparenz.html">KI &amp; Daten</a>.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="What happens to my input when trying it out?">Was passiert mit meinen Eingaben beim Ausprobieren?</summary>
-          <p data-i18n-en='See <a href="/testen.html">Try it</a> and <a href="/datenschutz.html">Privacy</a>. Please don\'t enter any personal data.'>Siehe <a href="/testen.html">Ausprobieren</a> und <a href="/datenschutz.html">Datenschutz</a>. Bitte keine persönlichen Daten eingeben.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Cookies or tracking?">Cookies oder Tracking?</summary>
-          <p data-i18n-en="No.">Nein.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Interested in Fragio for my website?">Interesse an Fragio für meine Website?</summary>
-          <p data-i18n-en='Please write to me via the <a href="/kontakt.html">contact page</a>. I will get back to you personally.'>Schreiben Sie mir bitte über die <a href="/kontakt.html">Kontaktseite</a>. Ich melde mich persönlich bei Ihnen.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="Who develops Fragio?">Wer entwickelt Fragio?</summary>
-          <p data-i18n-en="Fragio is developed by Peter Obermüller. Details about the media owner are in the imprint.">Fragio wird von Peter Obermüller entwickelt. Angaben zum Medieninhaber stehen im Impressum.</p>
-        </details>
-        <details class="faq-item">
-          <summary data-i18n-en="How can I give feedback?">Wie kann ich Feedback geben?</summary>
-          <p data-i18n-en="Via the contact page. Hints about wrong answers are especially welcome.">Über die Kontaktseite. Hinweise auf falsche Antworten sind besonders willkommen.</p>
-        </details>
-      </div>
-
-      <div class="btn-row" data-reveal="160" style="margin-top:28px">
-        <a href="/kontakt.html" class="btn btn-ghost" data-i18n-en="To contact">Zum Kontakt</a>
-      </div>
+  <section class="section closing">
+    <div class="wrap grid">
+      <div class="closing-text"><h2>Ihre Frage ist nicht dabei?</h2><p class="lead">Schreiben Sie mir, oder probieren Sie es direkt mit Ihrer Website aus.</p></div>
+      <div class="closing-action btn-row"><a class="btn btn-primary" href="/testen.html">Website kostenlos testen</a><a class="btn btn-secondary" href="/kontakt.html">Kontakt aufnehmen</a></div>
     </div>
   </section>
 </main>
 
+<!-- footer:start -->
 <footer class="site-footer">
-  <div class="wrap footer-grid">
+  <div class="wrap grid">
     <div class="footer-brand">
-      <span class="brand-name">Fragio</span>
-      <p>Fragio – ein KI-Chatbot, der nur sagt, was auf einer Website steht.</p>
+      <a href="/" class="brand" aria-label="Fragio Startseite">
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
+        <span>Fragio</span>
+      </a>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
     </div>
-    <div>
-      <p class="footer-h">Projekt</p>
+    <nav class="footer-col" aria-label="Produkt">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html" aria-current="page">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
       <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div>
-      <p class="footer-h">Transparenz</p>
       <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/ueber.html">Über</a>
+      <a href="/ueber.html">Über Fragio</a>
       <a href="/kontakt.html">Kontakt</a>
-    </div>
-    <div>
-      <p class="footer-h">Rechtliches</p>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
       <a href="/impressum.html">Impressum</a>
       <a href="/datenschutz.html">Datenschutz</a>
-    </div>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Fragio</span></div>
 </footer>
-
-<script src="/site.js" defer></script>
+<!-- footer:end -->
 <script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 </body>
 </html>

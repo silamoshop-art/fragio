@@ -13,7 +13,7 @@ Eltern, Betreiber selbst unter 18).
 ## Monorepo (npm workspaces)
 
 - `packages/backend` — Fastify + TypeScript, via `tsx` ausgeführt (kein Build nötig zum Start). Crawler (Playwright), Vektor-DB (sqlite-vec), RAG, LLM-Provider, Rechnungen, Admin-/Portal-API. Serviert außerdem alle statischen Pakete.
-- `packages/landing/public` — Marketing-Website (statisches Multi-Page-HTML) + Self-Service-Demo. Gemeinsames Design-System: `site.css` + `site.js` + `i18n.js`. Details siehe [DESIGN.md](DESIGN.md).
+- `packages/landing/public` — Marketing-Website (statisches Multi-Page-HTML) + Self-Service-Demo. Gemeinsames Design-System: `site.css` + `site.js` + `i18n.js`. Kopf-/Fußzeile liegen in `packages/landing/partials` (danach `node packages/landing/partials/sync.mjs`), Preise in `preise.config.js`. Details siehe [docs/design-system.md](docs/design-system.md).
 - `packages/widget` — einbettbares Chat-Widget (Vanilla JS + Shadow DOM).
 - `packages/dashboard` — React+Vite Admin (`/admin/`, gebaut nach `dist/`).
 - `packages/portal` — React+Vite Kunden-Portal (`/portal/`, per-Bot-Login).

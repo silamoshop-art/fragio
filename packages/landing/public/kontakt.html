@@ -3,123 +3,126 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kontakt — Fragio</title>
-<meta name="description" content="Fragen oder Feedback zum Softwareprojekt Fragio? Schreiben Sie über das Kontaktformular." />
+<title>Kontakt – Fragio</title>
+<meta name="description" content="Fragen zu Fragio, Interesse am Einsatz auf der eigenen Website oder Feedback zu Antworten: Schreiben Sie direkt an den Entwickler." />
 <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://fragio.at/kontakt.html" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
-<meta property="og:title" content="Kontakt — Fragio" />
-<meta property="og:description" content="Fragen oder Feedback zum Softwareprojekt Fragio?" />
+<meta property="og:title" content="Kontakt – Fragio" />
+<meta property="og:description" content="Fragen zu Fragio, Interesse am Einsatz auf der eigenen Website oder Feedback zu Antworten: Schreiben Sie direkt an den Entwickler." />
 <meta property="og:url" content="https://fragio.at/kontakt.html" />
 <meta property="og:locale" content="de_AT" />
+<meta property="og:image" content="https://fragio.at/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
+<!-- header:start -->
 <a href="#main" class="skip-link">Zum Inhalt springen</a>
-
 <header class="site-header">
-  <nav class="nav" aria-label="Hauptnavigation">
+  <div class="wrap nav">
     <a href="/" class="brand" aria-label="Fragio Startseite">
-      <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
       <span>Fragio</span>
     </a>
-    <button class="nav-toggle" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-links">
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" aria-current="page" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
       <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
-      <a href="/testen.html" class="btn btn-primary btn-sm">Ausprobieren</a>
-    </div>
-  </nav>
-</header>
-
-<main id="main">
-  <section class="section">
-    <div class="wrap" style="max-width:980px">
-      <div class="page-head">
-        <h1 data-reveal data-i18n-en="Contact">Kontakt</h1>
-        <p class="section-sub" data-reveal="80" data-i18n-en="Questions, interest in Fragio or feedback? Write to me. I will get back to you personally.">Fragen, Interesse an Fragio oder Feedback? Schreiben Sie mir. Ich melde mich persönlich bei Ihnen.</p>
-      </div>
-
-      <div class="contact-grid">
-        <div class="contact-card" data-reveal="120">
-          <form id="contact-form" class="form form-wide" method="post" action="/api/contact" novalidate>
-            <input type="hidden" name="fillMs" value="" />
-            <!-- Honeypot: für Menschen unsichtbar; wird es ausgefüllt, verwerfen wir still. -->
-            <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;height:0;overflow:hidden">
-              <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-            </div>
-            <div class="field">
-              <label for="cf-name"><span data-i18n-en="Name">Name</span> <span class="opt" data-i18n-en="(optional)">(optional)</span></label>
-              <input id="cf-name" name="name" type="text" maxlength="120" autocomplete="name" />
-            </div>
-            <div class="field">
-              <label for="cf-email" data-i18n-en="Email">E-Mail</label>
-              <input id="cf-email" name="email" type="email" required maxlength="200" autocomplete="email" />
-            </div>
-            <div class="field">
-              <label for="cf-msg" data-i18n-en="Message">Nachricht</label>
-              <textarea id="cf-msg" name="message" rows="6" required maxlength="2000"></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary" data-i18n-en="Send message">Nachricht senden</button>
-            <p class="form-note" data-i18n-en='Your details are used only to answer your message and are then deleted, at the latest after 6 months. More in the <a href="/datenschutz.html">privacy policy</a>.'>Ihre Angaben werden nur zur Beantwortung Ihrer Nachricht verwendet und danach gelöscht, spätestens nach 6 Monaten. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
-          </form>
-
-          <p id="contact-ok" hidden role="status" aria-live="polite" class="notice notice-ok" data-i18n-en="Thank you, your message has arrived. I will get back to you soon.">Danke, Ihre Nachricht ist angekommen. Ich melde mich in Kürze.</p>
-          <p id="contact-err" hidden role="alert" aria-live="assertive" class="notice notice-err" data-i18n-en="Sending didn't work. Please write directly to peter.fragio@gmail.com.">Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an peter.fragio@gmail.com.</p>
-        </div>
-
-        <aside class="contact-card contact-side" data-reveal="180">
-          <h2 data-i18n-en="Prefer email?">Lieber per E-Mail?</h2>
-          <p><a href="mailto:peter.fragio@gmail.com">peter.fragio@gmail.com</a></p>
-          <h2 data-i18n-en="What I can help with">Wobei ich helfen kann</h2>
-          <p data-i18n-en="Questions about how Fragio works, interest in using it on your own website, wrong answers you found, or ideas.">Fragen zur Funktionsweise von Fragio, Interesse am Einsatz auf der eigenen Website, falsche Antworten, die Ihnen aufgefallen sind, oder Ideen.</p>
-          <h2 data-i18n-en="Try it first">Erst ausprobieren</h2>
-          <p data-i18n-en='Test Fragio with your own website: <a href="/testen.html">Try it</a>.'>Testen Sie Fragio mit Ihrer eigenen Website: <a href="/testen.html">Ausprobieren</a>.</p>
-        </aside>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <span class="brand-name">Fragio</span>
-      <p>Fragio – ein KI-Chatbot, der nur sagt, was auf einer Website steht.</p>
-    </div>
-    <div>
-      <p class="footer-h">Projekt</p>
-      <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div>
-      <p class="footer-h">Transparenz</p>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
-    </div>
-    <div>
-      <p class="footer-h">Rechtliches</p>
-      <a href="/impressum.html">Impressum</a>
-      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
     </div>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Fragio</span></div>
-</footer>
+</header>
+<!-- header:end -->
 
+<main id="main">
+<div class="wrap page-body">
+    <div class="page-head">
+      <h1>Kontakt</h1>
+      <p class="lead">Fragen, Interesse an Fragio oder Feedback? Schreiben Sie mir. Ich melde mich persönlich bei Ihnen.</p>
+    </div>
+    <div class="grid">
+      <div class="contact-form">
+        <form id="contact-form" method="post" action="/api/contact">
+          <input type="hidden" name="fillMs" value="" />
+          <!-- Honeypot: für Menschen unsichtbar; wird es ausgefüllt, verwerfen wir still. -->
+          <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;height:0;overflow:hidden">
+            <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="field">
+            <label for="cf-name"><span>Name</span> <span class="opt">(optional)</span></label>
+            <input class="input" id="cf-name" name="name" type="text" maxlength="120" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="cf-email">E-Mail</label>
+            <input class="input" id="cf-email" name="email" type="email" required maxlength="200" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="cf-msg">Nachricht</label>
+            <textarea class="input" id="cf-msg" name="message" rows="7" required maxlength="2000"></textarea>
+          </div>
+          <p id="contact-err" hidden role="alert" class="notice notice-err">Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an peter.fragio@gmail.com.</p>
+          <button type="submit" class="btn btn-primary">Nachricht senden</button>
+          <p class="form-hint" data-i18n-en='Your details are used only to answer your message and are then deleted, at the latest after 6 months. More in the <a href="/datenschutz.html">privacy policy</a>.'>Ihre Angaben werden nur zur Beantwortung Ihrer Nachricht verwendet und danach gelöscht, spätestens nach 6 Monaten. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+        </form>
+        <p id="contact-ok" hidden role="status" class="notice notice-ok">Danke, Ihre Nachricht ist angekommen. Ich melde mich in Kürze.</p>
+      </div>
+      <aside class="contact-side">
+        <div><h2>Lieber per E-Mail?</h2><p><a href="mailto:peter.fragio@gmail.com">peter.fragio@gmail.com</a></p></div>
+        <div><h2>Fragio einsetzen</h2><p>Hilfreich sind die Adresse Ihrer Website und ein Satz dazu, welche Fragen Ihre Besucher häufig stellen.</p></div>
+        <div><h2>Noch nicht getestet?</h2><p data-i18n-en='Try Fragio with your own website first: <a href="/testen.html">to the demo</a>.'>Probieren Sie Fragio zuerst mit Ihrer eigenen Website aus: <a href="/testen.html">zur Demo</a>.</p></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- footer:start -->
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="footer-brand">
+      <a href="/" class="brand" aria-label="Fragio Startseite">
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
+        <span>Fragio</span>
+      </a>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
+    </div>
+    <nav class="footer-col" aria-label="Produkt">
+      <a href="/funktionen.html">Funktionen</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
+      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
+      <a href="/ki-transparenz.html">KI &amp; Daten</a>
+      <a href="/ueber.html">Über Fragio</a>
+      <a href="/kontakt.html" aria-current="page">Kontakt</a>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
+  </div>
+</footer>
+<!-- footer:end -->
+<script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 <script>
   // Review 2026-11-22 (F-020/QUA-K-2/P-107): Zeitprüfung auf Client-DELTA
   // umgestellt. Vorher verglich der Server seinen Date.now() mit dem Client-ts;
@@ -128,6 +131,12 @@
   // Formular-Load mit performance.now() (monotone Uhr) und sendet nur das
   // Delta — keine Abhängigkeit von Client-/Serverzeit-Abgleich.
   (function () {
+    // Aufruf über „Einsatz besprechen“: Nachricht mit einem Anfang vorbelegen.
+    var msg = document.getElementById("cf-msg");
+    if (location.hash === "#einsatz" && msg && !msg.value) {
+      msg.value = document.documentElement.lang === "en"
+        ? "I would like to use Fragio on my website.\n\nWebsite: " : "Ich möchte Fragio auf meiner Website einsetzen.\n\nWebsite: ";
+    }
     var f = document.getElementById("contact-form");
     if (!f) return;
     var loadedAt = (typeof performance !== "undefined" && performance.now)
@@ -152,7 +161,5 @@
     });
   })();
 </script>
-<script src="/site.js" defer></script>
-<script src="/i18n.js" defer></script>
 </body>
 </html>

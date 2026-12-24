@@ -3,106 +3,113 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>KI &amp; Daten — Fragio</title>
-<meta name="description" content="Offen erklärt: welches KI-Modell Fragio nutzt, wo verarbeitet wird und welche Daten dabei anfallen." />
+<title>KI und Datenverarbeitung bei Fragio</title>
+<meta name="description" content="Welches Sprachmodell Fragio verwendet, wo Inhalte verarbeitet werden, was an Anthropic in den USA übermittelt und was gespeichert wird." />
 <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://fragio.at/ki-transparenz.html" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
-<meta property="og:title" content="KI &amp; Daten — Fragio" />
-<meta property="og:description" content="KI & Datenverarbeitung, offen erklärt." />
+<meta property="og:title" content="KI und Datenverarbeitung bei Fragio" />
+<meta property="og:description" content="Welches Sprachmodell Fragio verwendet, wo Inhalte verarbeitet werden, was an Anthropic in den USA übermittelt und was gespeichert wird." />
 <meta property="og:url" content="https://fragio.at/ki-transparenz.html" />
 <meta property="og:locale" content="de_AT" />
+<meta property="og:image" content="https://fragio.at/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
+<!-- header:start -->
 <a href="#main" class="skip-link">Zum Inhalt springen</a>
-
 <header class="site-header">
-  <nav class="nav" aria-label="Hauptnavigation">
+  <div class="wrap nav">
     <a href="/" class="brand" aria-label="Fragio Startseite">
-      <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
       <span>Fragio</span>
     </a>
-    <button class="nav-toggle" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-links">
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
       <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
       <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
-      <a href="/testen.html" class="btn btn-primary btn-sm">Ausprobieren</a>
-    </div>
-  </nav>
-</header>
-
-<main id="main">
-  <section class="section">
-    <div class="wrap" style="max-width:820px">
-      <div class="page-head">
-        <h1 data-reveal data-i18n-en="AI &amp; data processing, explained openly.">KI &amp; Datenverarbeitung, offen erklärt.</h1>
-      </div>
-
-      <div class="prose" data-reveal="100">
-        <h2 data-i18n-en="AI model">KI-Modell</h2>
-        <p data-i18n-en="Answers are formulated by a language model from Anthropic (Claude Haiku 4.5). The model only receives the question and matching text sections and is instructed not to claim anything beyond them.">Antworten formuliert ein Sprachmodell von Anthropic (Claude Haiku 4.5). Das Modell bekommt nur die Frage und passende Textabschnitte und ist angewiesen, nichts darüber hinaus zu behaupten.</p>
-
-        <h2 data-i18n-en="Processing">Verarbeitung</h2>
-        <p data-i18n-en="Reading in and search run on a server operated by netcup GmbH (Karlsruhe, Germany) in a data centre in Vienna, Austria (EU). When you use the demo on /testen.html, the question and the matching text excerpts of the website you entered are sent to Anthropic PBC, 548 Market St, San Francisco, CA 94104, USA, in order to formulate an answer.">Das Einlesen und die Suche laufen auf einem Server der netcup GmbH (Karlsruhe, Deutschland) in einem Rechenzentrum in Wien, Österreich (EU). Wenn Sie die Demo auf /testen.html nutzen, werden zur Formulierung einer Antwort die Frage und die passenden Textausschnitte der eingegebenen Website an die Anthropic PBC, 548 Market St, San Francisco, CA 94104, USA, übermittelt.</p>
-
-        <h2 data-i18n-en="Training">Training</h2>
-        <p data-i18n-en='According to Anthropic\'s commercial terms, inputs and outputs from the API are not used to train Anthropic\'s models (see <a href="https://www.anthropic.com/legal/commercial-terms">anthropic.com/legal/commercial-terms</a>). The link and wording are verified against the version in force before each release.'>Nach den Geschäftsbedingungen von Anthropic werden Ein- und Ausgaben über die API nicht zum Training der Anthropic-Modelle verwendet (siehe <a href="https://www.anthropic.com/legal/commercial-terms">anthropic.com/legal/commercial-terms</a>). Link und Wortlaut werden vor jedem Release an der jeweils geltenden Fassung geprüft.</p>
-
-        <h2 data-i18n-en="Storage">Speicherung</h2>
-        <p data-i18n-en="Chat content is not permanently stored on the Fragio server. Server access logs contain the IP address and are kept for 14 days to operate the site securely and reliably (Art. 6(1)(f) GDPR); they are deleted afterwards.">Chat-Inhalte werden auf dem Fragio-Server nicht dauerhaft gespeichert. Server-Zugriffsprotokolle enthalten die IP-Adresse und werden 14 Tage aufbewahrt, um den Betrieb der Website sicher und stabil zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO); danach werden sie gelöscht.</p>
-
-        <h2 data-i18n-en="Cookies &amp; tracking">Cookies &amp; Tracking</h2>
-        <p data-i18n-en="No cookies, no tracking, no third-party scripts.">Keine Cookies, kein Tracking, keine Drittanbieter-Skripte.</p>
-      </div>
-
-      <aside class="card" data-reveal="160" style="margin-top:8px">
-        <p style="margin:0" data-i18n-en="Note pursuant to Art. 50 of the EU AI Act: the demo chat is an AI system. Answers are generated automatically and may be incorrect. Transfer to the USA (Anthropic PBC) is based on the EU-US Data Privacy Framework (adequacy decision of 10 July 2023, Art. 45 GDPR); standard contractual clauses apply as a fallback.">Hinweis nach Art. 50 KI-Verordnung: Der Demo-Chat ist ein KI-System. Antworten werden automatisch erzeugt und können fehlerhaft sein. Die Übermittlung in die USA (Anthropic PBC) erfolgt auf Grundlage des EU-US Data Privacy Framework (Angemessenheitsbeschluss vom 10.07.2023, Art. 45 DSGVO); Standardvertragsklauseln gelten als Rückfallgrundlage.</p>
-      </aside>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <span class="brand-name">Fragio</span>
-      <p>Fragio – ein KI-Chatbot, der nur sagt, was auf einer Website steht.</p>
-    </div>
-    <div>
-      <p class="footer-h">Projekt</p>
-      <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div>
-      <p class="footer-h">Transparenz</p>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
-    </div>
-    <div>
-      <p class="footer-h">Rechtliches</p>
-      <a href="/impressum.html">Impressum</a>
-      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
     </div>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Fragio</span></div>
-</footer>
+</header>
+<!-- header:end -->
 
-<script src="/site.js" defer></script>
+<main id="main">
+<div class="wrap page-body">
+    <div class="page-head"><h1 data-i18n-en="AI &amp; data processing, explained openly.">KI &amp; Datenverarbeitung, offen erklärt.</h1></div>
+    <div class="entries">
+      <section>
+        <h2 data-i18n-en="AI model">KI-Modell</h2>
+        <p data-i18n-en="Answers are formulated by a language model from Anthropic (Claude Haiku 4.5). The model only receives the question and matching text sections and is instructed not to claim anything beyond them.">Antworten formuliert ein Sprachmodell von Anthropic (Claude Haiku 4.5). Das Modell bekommt nur die Frage und passende Textabschnitte und ist angewiesen, nichts darüber hinaus zu behaupten.</p>
+      </section>
+      <section>
+        <h2 data-i18n-en="Processing">Verarbeitung</h2>
+        <p data-i18n-en="Reading in and search run on a server operated by netcup GmbH (Karlsruhe, Germany) in a data centre in Vienna, Austria (EU). When you use the demo on /testen.html, the question and the matching text excerpts of the website you entered are sent to Anthropic PBC, 548 Market St, San Francisco, CA 94104, USA, in order to formulate an answer.">Das Einlesen und die Suche laufen auf einem Server der netcup GmbH (Karlsruhe, Deutschland) in einem Rechenzentrum in Wien, Österreich (EU). Wenn Sie die Demo auf /testen.html nutzen, werden zur Formulierung einer Antwort die Frage und die passenden Textausschnitte der eingegebenen Website an die Anthropic PBC, 548 Market St, San Francisco, CA 94104, USA, übermittelt.</p>
+      </section>
+      <section>
+        <h2 data-i18n-en="Training">Training</h2>
+        <p data-i18n-en='According to Anthropic&#39;s commercial terms, inputs and outputs from the API are not used to train Anthropic&#39;s models (see <a href="https://www.anthropic.com/legal/commercial-terms">anthropic.com/legal/commercial-terms</a>). The link and wording are verified against the version in force before each release.'>Nach den Geschäftsbedingungen von Anthropic werden Ein- und Ausgaben über die API nicht zum Training der Anthropic-Modelle verwendet (siehe <a href="https://www.anthropic.com/legal/commercial-terms">anthropic.com/legal/commercial-terms</a>). Link und Wortlaut werden vor jedem Release an der jeweils geltenden Fassung geprüft.</p>
+      </section>
+      <section>
+        <h2 data-i18n-en="Storage">Speicherung</h2>
+        <p data-i18n-en="Chat content is not permanently stored on the Fragio server. Server access logs contain the IP address and are kept for 14 days to operate the site securely and reliably (Art. 6(1)(f) GDPR); they are deleted afterwards.">Chat-Inhalte werden auf dem Fragio-Server nicht dauerhaft gespeichert. Server-Zugriffsprotokolle enthalten die IP-Adresse und werden 14 Tage aufbewahrt, um den Betrieb der Website sicher und stabil zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO); danach werden sie gelöscht.</p>
+      </section>
+      <section>
+        <h2 data-i18n-en="Cookies &amp; tracking">Cookies &amp; Tracking</h2>
+        <p data-i18n-en="No cookies, no tracking, no third-party scripts.">Keine Cookies, kein Tracking, keine Drittanbieter-Skripte.</p>
+      </section>
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:36px"><p class="note" data-i18n-en="Note pursuant to Art. 50 of the EU AI Act: the demo chat is an AI system. Answers are generated automatically and may be incorrect. Transfer to the USA (Anthropic PBC) is based on the EU-US Data Privacy Framework (adequacy decision of 10 July 2023, Art. 45 GDPR); standard contractual clauses apply as a fallback.">Hinweis nach Art. 50 KI-Verordnung: Der Demo-Chat ist ein KI-System. Antworten werden automatisch erzeugt und können fehlerhaft sein. Die Übermittlung in die USA (Anthropic PBC) erfolgt auf Grundlage des EU-US Data Privacy Framework (Angemessenheitsbeschluss vom 10.07.2023, Art. 45 DSGVO); Standardvertragsklauseln gelten als Rückfallgrundlage.</p></div>
+  </div>
+</main>
+
+<!-- footer:start -->
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="footer-brand">
+      <a href="/" class="brand" aria-label="Fragio Startseite">
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
+        <span>Fragio</span>
+      </a>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
+    </div>
+    <nav class="footer-col" aria-label="Produkt">
+      <a href="/funktionen.html">Funktionen</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
+      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
+      <a href="/ki-transparenz.html" aria-current="page">KI &amp; Daten</a>
+      <a href="/ueber.html">Über Fragio</a>
+      <a href="/kontakt.html">Kontakt</a>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
+  </div>
+</footer>
+<!-- footer:end -->
 <script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 </body>
 </html>

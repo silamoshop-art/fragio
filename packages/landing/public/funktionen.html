@@ -3,141 +3,139 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Funktionen — Fragio</title>
-<meta name="description" content="Was Fragio kann und was nicht: Antworten aus Website-Inhalten mit Quelle, ehrlich bei Lücken — und wie es technisch funktioniert." />
+<title>Funktionen: Website-Chatbot mit Quellenangabe und PDF – Fragio</title>
+<meta name="description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Erkennen von Informationslücken und klare Grenzen." />
 <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://fragio.at/funktionen.html" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
-<meta property="og:title" content="Funktionen — Fragio" />
-<meta property="og:description" content="Was Fragio kann und was nicht — und wie es technisch funktioniert." />
+<meta property="og:title" content="Funktionen: Website-Chatbot mit Quellenangabe und PDF – Fragio" />
+<meta property="og:description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Erkennen von Informationslücken und klare Grenzen." />
 <meta property="og:url" content="https://fragio.at/funktionen.html" />
 <meta property="og:locale" content="de_AT" />
+<meta property="og:image" content="https://fragio.at/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
+<!-- header:start -->
 <a href="#main" class="skip-link">Zum Inhalt springen</a>
-
 <header class="site-header">
-  <nav class="nav" aria-label="Hauptnavigation">
+  <div class="wrap nav">
     <a href="/" class="brand" aria-label="Fragio Startseite">
-      <img class="brand-mark" src="/logo-mark.png" width="34" height="34" alt="" />
+      <img src="/logo-mark-108.png" width="39" height="40" alt="" />
       <span>Fragio</span>
     </a>
-    <button class="nav-toggle" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="nav-links">
-      <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
-      <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/faq.html">FAQ</a>
-      <a href="/ueber.html">Über</a>
-      <a href="/kontakt.html">Kontakt</a>
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
+      <a href="/funktionen.html" aria-current="page">Funktionen</a>
+      <a href="/#ablauf">So funktioniert es</a>
+      <a href="/#einsatz">Einsatzbereiche</a>
+      <a href="/#preise">Preise</a>
+      <a href="/kontakt.html" class="nav-mobile">Kontakt</a>
+      <a href="/testen.html" class="btn btn-primary nav-mobile">Kostenlos testen</a>
+    </nav>
+    <div class="nav-end">
       <button type="button" class="lang-toggle" aria-label="Switch to English">EN</button>
-      <a href="/testen.html" class="btn btn-primary btn-sm">Ausprobieren</a>
+      <a href="/testen.html" class="btn btn-primary btn-compact">Kostenlos testen</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span class="t-open">Menü</span><span class="t-close">Schließen</span></button>
     </div>
-  </nav>
+  </div>
 </header>
+<!-- header:end -->
 
 <main id="main">
-  <section class="section">
-    <div class="wrap">
-      <div class="page-head">
-        <h1 data-reveal data-i18n-en="What Fragio can do — and what it can't.">Was Fragio kann und was nicht.</h1>
-        <p class="section-sub" data-reveal="80" data-i18n-en="Fragio answers questions exclusively from the content of a website — with a source, and honestly when something is missing.">Fragio beantwortet Fragen ausschließlich aus den Inhalten einer Website — mit Quelle, und ehrlich, wenn etwas fehlt.</p>
+<div class="wrap">
+    <div class="page-head">
+      <h1>Was Fragio kann und was nicht.</h1>
+      <p class="lead">Fragio beantwortet Fragen ausschließlich aus den Inhalten einer Website. Mit Quelle, und mit einem offenen Hinweis, wenn etwas fehlt.</p>
+    </div>
+    <div class="entries">
+        <section><h2>Antworten aus Website-Inhalten</h2><p>Unterseiten und verlinkte PDF-Dokumente werden eingelesen und als Grundlage genutzt.</p></section>
+        <section><h2>Quellenangabe</h2><p>Zur Antwort gehört ein Link auf die Seite oder das Dokument, aus dem sie stammt.</p></section>
+        <section><h2>Hinweis bei fehlenden Angaben</h2><p>Steht etwas nicht auf der Website, ist Fragio darauf ausgelegt, das offen zu sagen, statt es zu erfinden.</p></section>
+        <section><h2>Regelmäßige Aktualisierung</h2><p>Die Website wird einmal pro Woche neu eingelesen. Neue Inhalte kennt Fragio ab dem nächsten Lauf.</p></section>
+        <section><h2>Lücken sichtbar machen</h2><p>Fragen, die nicht beantwortet werden konnten, lassen sich sammeln, sofern Besucher der Speicherung zustimmen. Sie zeigen, welche Inhalte auf der Website fehlen.</p></section>
+        <section><h2>Spracheingabe</h2><p>Fragen können im Chatfenster auch eingesprochen werden, wenn der Browser das unterstützt.</p></section>
+        <section><h2>Bewertung und Korrektur</h2><p>Besucher können Antworten mit Daumen hoch oder runter bewerten. Für wichtige Fragen lassen sich feste Antworten hinterlegen.</p></section>
+    </div>
+  </div>
+
+  <section class="section dark" id="grenzen">
+    <div class="wrap grid">
+      <div class="limits-text">
+        <h2>Was Fragio nicht kann</h2>
+        <p class="lead">Wer die Grenzen kennt, kann besser entscheiden, ob ein KI-Chatbot zur eigenen Website passt.</p>
       </div>
-      <div class="grid-3">
-        <article class="card" data-lift data-reveal><h3 data-i18n-en="Answers from website content">Antworten aus Website-Inhalten</h3><p data-i18n-en="Subpages and linked PDF documents are read in and used as the basis.">Unterseiten und verlinkte PDF-Dokumente werden eingelesen und als Grundlage genutzt.</p></article>
-        <article class="card" data-lift data-reveal="60"><h3 data-i18n-en="A source with every answer">Quellenangabe zu jeder Antwort</h3><p data-i18n-en="Every answer links to the page it comes from.">Jede Antwort verweist als Link auf die Seite, aus der sie stammt.</p></article>
-        <article class="card" data-lift data-reveal="120"><h3 data-i18n-en="Honest about gaps">Ehrlich bei Lücken</h3><p data-i18n-en="If something isn't on the website, Fragio says so openly instead of inventing it.">Steht etwas nicht auf der Website, sagt Fragio das offen, statt es zu erfinden.</p></article>
-        <article class="card" data-lift data-reveal><h3 data-i18n-en="Stays up to date">Bleibt aktuell</h3><p data-i18n-en="The website is re-read regularly; Fragio knows new content from the next run.">Die Website wird regelmäßig neu eingelesen; neue Inhalte kennt Fragio ab dem nächsten Lauf.</p></article>
-        <article class="card" data-lift data-reveal="60"><h3 data-i18n-en="Makes gaps visible">Lücken sichtbar machen</h3><p data-i18n-en="Questions that couldn't be answered are collected — a hint at missing content.">Fragen, die nicht beantwortet werden konnten, werden gesammelt — als Hinweis auf fehlende Inhalte.</p></article>
-        <article class="card" data-lift data-reveal="120"><h3 data-i18n-en="Voice input">Spracheingabe</h3><p data-i18n-en="Questions can be spoken instead of typed — convenient on mobile, without an app.">Fragen können statt getippt auch eingesprochen werden — bequem am Handy, ohne App.</p></article>
-        <article class="card" data-lift data-reveal><h3 data-i18n-en="Rating and correction">Bewertung und Korrektur</h3><p data-i18n-en="Answers can be rated thumbs up/down and corrected afterwards.">Antworten lassen sich per Daumen hoch/runter bewerten und nachträglich korrigieren.</p></article>
-        <article class="card" data-lift data-reveal="60"><h3 data-i18n-en="Always reachable">Immer erreichbar</h3><p data-i18n-en="Fragio answers automatically, including outside opening hours.">Fragio antwortet automatisch, auch außerhalb von Öffnungszeiten.</p></article>
-      </div>
+      <ul class="list limits">
+        <li>Fragio weiß nichts, was nicht auf der Website steht. Ist die Website veraltet, ist es die Antwort auch.</li>
+        <li>Keine Terminbuchung, keine Bestellungen, keine Zahlungen.</li>
+        <li>Keine Rechts-, Steuer- oder Gesundheitsberatung.</li>
+        <li>Keine Inhalte hinter Logins.</li>
+        <li>Fragio kann sich irren. Deshalb gibt es die Quelle.</li>
+        <li>Kein Ersatz für ein persönliches Gespräch.</li>
+      </ul>
     </div>
   </section>
 
-  <section class="section alt" id="technik">
+  <section class="section" id="technik">
     <div class="wrap">
-      <div class="section-head"><div>
-        <h2 data-reveal data-i18n-en="How it works technically">Wie es technisch funktioniert</h2>
-        <p class="section-sub" data-reveal="60" data-i18n-en="Descriptive — not an offer.">Beschreibend — kein Angebot.</p>
-      </div></div>
-      <ol class="steps">
-        <li data-reveal><span class="step-n">1</span><h3 data-i18n-en="Read in">Einlesen</h3><p data-i18n-en="The public pages are read and split into text sections.">Die öffentlichen Seiten werden gelesen und in Textabschnitte zerlegt.</p></li>
-        <li data-reveal="70"><span class="step-n">2</span><h3 data-i18n-en="Search">Suchen</h3><p data-i18n-en="For a question, the matching sections are searched.">Zu einer Frage werden die passenden Abschnitte gesucht.</p></li>
-        <li data-reveal="140"><span class="step-n">3</span><h3 data-i18n-en="Formulate">Formulieren</h3><p data-i18n-en="A language model formulates the answer only from these sections and appends the source.">Ein Sprachmodell formuliert die Antwort nur aus diesen Abschnitten und hängt die Quelle an.</p></li>
-        <li data-reveal="210"><span class="step-n">4</span><h3 data-i18n-en="Stay honest">Ehrlich bleiben</h3><p data-i18n-en="Without a matching section, there's an honest note instead of an answer.">Ohne passenden Abschnitt gibt es einen ehrlichen Hinweis statt einer Antwort.</p></li>
+      <h2>Wie es technisch funktioniert</h2>
+      <ol class="steps four">
+        <li><span class="n" aria-hidden="true">1</span><h3>Einlesen</h3><p>Die öffentlichen Seiten werden gelesen und in Textabschnitte zerlegt.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>Suchen</h3><p>Zu einer Frage werden die passenden Abschnitte gesucht.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Formulieren</h3><p>Ein Sprachmodell formuliert die Antwort nur aus diesen Abschnitten und nennt die Quelle.</p></li>
+        <li><span class="n" aria-hidden="true">4</span><h3>Offen bleiben</h3><p>Ohne passenden Abschnitt gibt es einen Hinweis statt einer Antwort.</p></li>
       </ol>
+      <a class="text-link" href="/ki-transparenz.html" style="margin-top:32px"><span>Mehr über KI und Datenverarbeitung</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
     </div>
   </section>
 
-  <section class="section" id="grenzen">
-    <div class="wrap">
-      <div class="section-head"><div>
-        <h2 data-reveal data-i18n-en="What Fragio can't do">Was Fragio nicht kann</h2>
-      </div></div>
-      <div class="prose" data-reveal="60">
-        <ul>
-          <li data-i18n-en="Fragio knows nothing that isn't on the website. If the website is outdated, so is the answer.">Fragio weiß nichts, was nicht auf der Website steht. Ist die Website veraltet, ist es die Antwort auch.</li>
-          <li data-i18n-en="No appointment booking, no orders, no payments.">Keine Terminbuchung, keine Bestellungen, keine Zahlungen.</li>
-          <li data-i18n-en="No legal, tax or health advice.">Keine Rechts-, Steuer- oder Gesundheitsberatung.</li>
-          <li data-i18n-en="No content behind logins.">Keine Inhalte hinter Logins.</li>
-          <li data-i18n-en="Fragio can be wrong. That's why there's a source.">Fragio kann sich irren. Deshalb gibt es die Quelle.</li>
-          <li data-i18n-en="No substitute for a personal conversation.">Kein Ersatz für ein persönliches Gespräch.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta">
-    <div class="wrap cta-inner">
-      <div>
-        <h2 data-reveal data-i18n-en="See for yourself.">Sehen Sie selbst.</h2>
-        <p data-reveal="60" data-i18n-en="Ask Fragio questions — including ones it can't answer.">Stellen Sie Fragio Fragen, auch solche, auf die es keine Antwort geben kann.</p>
-      </div>
-      <div class="btn-row" data-reveal="120">
-        <a href="/testen.html" class="btn btn-accent" data-i18n-en="Try it">Ausprobieren</a>
-      </div>
+  <section class="section closing">
+    <div class="wrap grid">
+      <div class="closing-text"><h2>Probieren Sie es mit Ihrer Website.</h2><p class="lead">Fragen Sie auch etwas, das dort nicht steht. Dann sehen Sie, wie Fragio damit umgeht.</p></div>
+      <div class="closing-action btn-row"><a class="btn btn-primary" href="/testen.html">Website kostenlos testen</a></div>
     </div>
   </section>
 </main>
 
+<!-- footer:start -->
 <footer class="site-footer">
-  <div class="wrap footer-grid">
+  <div class="wrap grid">
     <div class="footer-brand">
-      <span class="brand-name">Fragio</span>
-      <p>Fragio – ein KI-Chatbot, der nur sagt, was auf einer Website steht.</p>
+      <a href="/" class="brand" aria-label="Fragio Startseite">
+        <img src="/logo-mark-108.png" width="39" height="40" alt="" loading="lazy" />
+        <span>Fragio</span>
+      </a>
+      <p>Der KI-Auskunftsassistent für Websites und PDF-Dokumente. Mit Quellenangabe, entwickelt in Österreich.</p>
     </div>
-    <div>
-      <p class="footer-h">Projekt</p>
-      <a href="/funktionen.html">Funktionen</a>
-      <a href="/testen.html">Ausprobieren</a>
+    <nav class="footer-col" aria-label="Produkt">
+      <a href="/funktionen.html" aria-current="page">Funktionen</a>
+      <a href="/testen.html">Demo</a>
+      <a href="/#preise">Preise</a>
+      <a href="/faq.html">Häufige Fragen</a>
+    </nav>
+    <nav class="footer-col" aria-label="Über Fragio">
       <a href="/ehrlichkeitstest.html">Ehrlichkeitstest</a>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div>
-      <p class="footer-h">Transparenz</p>
       <a href="/ki-transparenz.html">KI &amp; Daten</a>
-      <a href="/ueber.html">Über</a>
+      <a href="/ueber.html">Über Fragio</a>
       <a href="/kontakt.html">Kontakt</a>
-    </div>
-    <div>
-      <p class="footer-h">Rechtliches</p>
+    </nav>
+    <nav class="footer-col" aria-label="Rechtliches">
       <a href="/impressum.html">Impressum</a>
       <a href="/datenschutz.html">Datenschutz</a>
-    </div>
+    </nav>
+    <p class="footer-end">© 2026 Fragio</p>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Fragio</span></div>
 </footer>
-
-<script src="/site.js" defer></script>
+<!-- footer:end -->
 <script src="/i18n.js" defer></script>
+<script src="/site.js" defer></script>
 </body>
 </html>

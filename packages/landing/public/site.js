@@ -1,163 +1,150 @@
-/* Fragio — gemeinsames Verhalten für alle Seiten. */
+/* Fragio – gemeinsames Verhalten aller öffentlichen Seiten. */
 (function () {
   "use strict";
+  var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+  var isEn = function () { return document.documentElement.lang === "en"; };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  };
+  var icon = function (name) { return '<svg class="icon" aria-hidden="true"><use href="/icons.svg#' + name + '"/></svg>'; };
 
-  // --- Mobile-Navigation ---
+  // --- Menü auf kleinen Bildschirmen ---
   var toggle = document.querySelector(".nav-toggle");
-  var navLinks = document.querySelector(".nav-links");
-  if (toggle && navLinks) {
-    if (!navLinks.id) navLinks.id = "nav-menu";
-    toggle.setAttribute("aria-controls", navLinks.id);
+  var menu = document.getElementById("nav-menu");
+  if (toggle && menu) {
     var setNav = function (open) {
       document.body.classList.toggle("nav-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     };
-    toggle.addEventListener("click", function () {
-      setNav(!document.body.classList.contains("nav-open"));
-    });
-    Array.prototype.forEach.call(navLinks.querySelectorAll("a"), function (a) {
-      a.addEventListener("click", function () { setNav(false); });
-    });
-    // Escape schließt das offene Menü und gibt den Fokus an den Auslöser zurück.
+    toggle.addEventListener("click", function () { setNav(!document.body.classList.contains("nav-open")); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) setNav(false); });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && document.body.classList.contains("nav-open")) {
-        setNav(false);
-        toggle.focus();
-      }
+      if (e.key === "Escape" && document.body.classList.contains("nav-open")) { setNav(false); toggle.focus(); }
     });
   }
 
-  // --- Aktiven Menüpunkt markieren ---
-  var path = location.pathname.replace(/\/index\.html$/, "/");
-  Array.prototype.forEach.call(document.querySelectorAll(".nav-links > a"), function (a) {
-    if (a.classList.contains("btn")) return;
-    var href = a.getAttribute("href");
-    if (href && href.length > 1 && path.indexOf(href) === 0) a.classList.add("active");
-  });
-
-  // --- Hover-Lift (auch ohne weitere Skripte) ---
-  Array.prototype.forEach.call(document.querySelectorAll("[data-lift]"), function (el) { el.classList.add("lift"); });
-
-  // --- Reveal-Animation: robust, lässt nie etwas unsichtbar hängen ---
-  var reduce = false;
-  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  if (reduce) return;
-
-  var els = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
-  els.forEach(function (el) {
-    el.classList.add("reveal");
-    var d = el.getAttribute("data-reveal");
-    if (d) el.style.transitionDelay = (parseInt(d, 10) || 0) + "ms";
-  });
-  function check() {
-    var h = window.innerHeight || document.documentElement.clientHeight;
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.classList.contains("in")) continue;
-      var r = el.getBoundingClientRect();
-      if (r.top < h * 0.92 && r.bottom > 0) el.classList.add("in");
+  // --- Website-Adresse prüfen ---
+  // Nur eine Hilfe für die Eingabe. Maßgeblich ist immer die Prüfung am Server.
+  function checkUrl(raw) {
+    var value = String(raw || "").trim();
+    if (!value) {
+      return { ok: false, message: isEn() ? "Please enter the address of a website." : "Bitte geben Sie die Adresse einer Website ein." };
+    }
+    var bad = { ok: false, message: isEn() ? "This does not look like a web address. Example: www.your-website.com" : "Das sieht nicht nach einer Website-Adresse aus. Beispiel: www.ihre-website.de" };
+    if (/\s/.test(value) || value.indexOf("@") >= 0) return bad;
+    var url;
+    try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : "https://" + value); } catch (e) { return bad; }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return bad;
+    if (!/^[^.]+(\.[^.]+)*\.[a-z][a-z0-9-]+\.?$/i.test(url.hostname)) return bad;
+    return { ok: true, value: value, host: url.hostname.replace(/^www\./, "") };
+  }
+  function showFieldError(form, message) {
+    var input = form.querySelector(".input"), out = form.querySelector(".field-error");
+    if (!out.id) out.id = input.id + "-error";
+    if (!input.hasAttribute("data-describedby")) input.setAttribute("data-describedby", input.getAttribute("aria-describedby") || "");
+    var base = input.getAttribute("data-describedby");
+    out.textContent = message || "";
+    out.hidden = !message;
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", (out.id + " " + base).trim());
+      input.focus();
+    } else {
+      input.removeAttribute("aria-invalid");
+      if (base) input.setAttribute("aria-describedby", base); else input.removeAttribute("aria-describedby");
     }
   }
-  window.addEventListener("scroll", check, { passive: true });
-  window.addEventListener("resize", check);
-  check();
-  // Sicherheitsnetz: nach kurzer Zeit .reveal entfernen -> garantiert sichtbar.
-  setTimeout(function () { els.forEach(function (el) { el.classList.remove("reveal"); }); }, 1700);
-})();
+  window.Fragio = { checkUrl: checkUrl, showFieldError: showFieldError, esc: esc, icon: icon, isEn: isEn };
 
-// --- Preise/Kontingente live aus der Admin-Preisliste übernehmen ---
-// Preiskarten (data-plan) und der Einrichtungsgebühr-Hinweis (#price-note)
-// werden aus /api/signup/plans befüllt -> eine Preisänderung im Admin wirkt
-// sofort auf allen Seiten. Es wird nur die ZAHL ersetzt; das Label (inkl.
-// i18n-Übersetzung, die vorher lief) bleibt unangetastet.
-(function () {
-  "use strict";
-  var cards = document.querySelectorAll("[data-plan]");
-  var note = document.getElementById("price-note");
-  var minEl = document.querySelector("[data-min-price]");
-  if (!cards.length && !note && !minEl) return;
+  // Startseite: Adresse an die Demo übergeben. Sie steht hinter dem „#“, wird also
+  // nicht an den Server übertragen und landet nicht im Zugriffsprotokoll.
+  each("form[data-url-form]", function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var res = checkUrl(form.url.value);
+      showFieldError(form, res.ok ? "" : res.message);
+      if (res.ok) location.href = "/testen.html#url=" + encodeURIComponent(res.value);
+    });
+    form.url.addEventListener("input", function () { if (form.url.hasAttribute("aria-invalid")) showFieldError(form, ""); });
+  });
 
-  function fmt(n, en) {
-    // de-DE liefert zuverlässig den Punkt als Tausendertrennzeichen (2.000),
-    // passend zum übrigen Seitentext; de-AT nutzt hier ein schmales Leerzeichen.
-    try { return Number(n).toLocaleString(en ? "en-US" : "de-DE"); }
-    catch (e) { return String(n); }
-  }
-  // Ersetzt die erste Zahl im ersten ziffernhaltigen Textknoten; behält € und
-  // ein evtl. <span>-Suffix ("/Monat") sowie die Sprache des Labels.
-  function setNumber(el, numStr) {
-    if (!el) return;
-    for (var i = 0; i < el.childNodes.length; i++) {
-      var node = el.childNodes[i];
-      if (node.nodeType === 3 && /\d/.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/[\d.,  ]*\d/, numStr);
-        return;
-      }
+  // --- Beispiel auf der Startseite ---
+  // Jede Frage öffnet links die Seite oder das Dokument, aus dem die Antwort stammt.
+  var EXAMPLES = {
+    wartung: {
+      q: ["Wie oft muss der Filter gewechselt werden?", "How often does the filter need changing?"],
+      a: ["Laut Wartungsplan alle sechs Monate. Das ganze Gerät wird einmal im Jahr von einem Fachbetrieb gewartet.", "According to the maintenance schedule, every six months. The whole unit is serviced once a year by a specialist."],
+      src: "Wartungsplan L 200", icon: "file", view: "doc"
+    },
+    docs: {
+      q: ["Wo finde ich die Montageanleitung?", "Where can I find the installation guide?"],
+      a: ["Auf der Produktseite unter „Downloads“. Dort liegen auch das Datenblatt und der Wartungsplan.", "On the product page under “Downloads”. The data sheet and the maintenance schedule are there too."],
+      src: "Lüftungsgerät L 200", icon: "page", view: "site"
+    },
+    farbe: {
+      q: ["Gibt es das Gerät auch in Schwarz?", "Is the unit also available in black?"],
+      a: ["Das kann ich anhand der Website nicht beantworten. Zu Farben steht dort nichts.", "I cannot answer that from the website. It says nothing about colours."],
+      view: "site"
     }
-    if (!el.children.length) el.textContent = numStr;
+  };
+  var log = document.getElementById("beispiel-log");
+  if (log) {
+    var current = "wartung";
+    var showView = function (name) {
+      each("#beispiel [data-view]", function (el) { el.hidden = el.getAttribute("data-view") !== name; });
+      each("#beispiel [data-tab]", function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tab") === name ? "true" : "false"); });
+    };
+    var render = function () {
+      var ex = EXAMPLES[current], l = isEn() ? 1 : 0;
+      log.innerHTML = '<p class="q">' + esc(ex.q[l]) + '</p><div class="a"><p>' + esc(ex.a[l]) + "</p></div>" +
+        (ex.src
+          ? '<div class="src"><span class="src-label">' + (l ? "Source" : "Quelle") + '</span><span class="src-item">' + icon(ex.icon) + esc(ex.src) + "</span></div>"
+          : '<p class="src src-none">' + (l ? "No matching passage on the website" : "Keine passende Stelle auf der Website") + "</p>");
+      each("#beispiel [data-src]", function (el) { el.classList.toggle("is-source", el.getAttribute("data-src") === current); });
+      each("#beispiel-fragen .pick", function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-ex") === current ? "true" : "false"); });
+    };
+    each("#beispiel-fragen .pick", function (b) {
+      b.addEventListener("click", function () { current = b.getAttribute("data-ex"); render(); showView(EXAMPLES[current].view); log.focus({ preventScroll: true }); });
+    });
+    each("#beispiel [data-tab]", function (b) { b.addEventListener("click", function () { showView(b.getAttribute("data-tab")); }); });
+    render();
+    document.addEventListener("fragio:lang", render);
   }
 
-  // Review 2026-11-22 (F-058/REC-K-4/P-208a): kommerzieller Preis-Loader
-  // deaktiviert (Signup-Endpunkt ist nach dem Umbau nicht mehr registriert).
-  // Block darüber (data-plan, #price-note, [data-min-price]) ist bereits durch
-  // den Early-return (:78) tot, bleibt der Lesbarkeit halber stehen; der fetch
-  // wird nicht mehr abgesetzt.
-  return;
-  fetch("/api/signup/plans")
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      if (!d || !d.plans) return;
-      var en = document.documentElement.lang === "en";
-      var by = {};
-      d.plans.forEach(function (p) { by[p.id] = p; });
-      Array.prototype.forEach.call(cards, function (card) {
-        var p = by[card.getAttribute("data-plan")];
-        if (!p) return;
-        setNumber(card.querySelector(".price"), fmt(p.monthlyCents / 100, en));
-        setNumber(card.querySelector(".quota"), fmt(p.limit, en));
+  // --- Einsatzbereiche: immer genau ein Beispiel offen ---
+  each("#faelle .case > button", function (b) {
+    b.addEventListener("click", function () {
+      each("#faelle .case", function (c) {
+        var open = c === b.parentNode;
+        c.classList.toggle("is-open", open);
+        c.firstElementChild.setAttribute("aria-expanded", open ? "true" : "false");
       });
-      // "Ab X €"-Hero-Zeile = günstigster Tarif. Nur die Zahl im <strong>
-      // ersetzen; zusätzlich die EN-Vorlage (data-i18n-en) mitziehen, damit ein
-      // späterer Sprachwechsel den aktuellen Preis behält.
-      if (minEl) {
-        var minCents = d.plans.reduce(function (m, p) {
-          return typeof p.monthlyCents === "number" && (m === null || p.monthlyCents < m) ? p.monthlyCents : m;
-        }, null);
-        if (minCents !== null) {
-          var strong = minEl.querySelector("strong") || minEl;
-          setNumber(strong, fmt(minCents / 100, en));
-          var tpl = minEl.getAttribute("data-i18n-en");
-          if (tpl) minEl.setAttribute("data-i18n-en", tpl.replace(/[\d.,]*\d/, fmt(minCents / 100, true)));
-        }
-      }
-      // Einrichtungsgebühr-Hinweis nur, wenn im Admin aktiviert.
-      if (note && d.setupFeeEnabled) {
-        var sc = (d.plans[0] && d.plans[0].setupCents) || 0;
-        if (sc > 0) {
-          var eur = (sc / 100).toLocaleString(en ? "en-IE" : "de-AT", { style: "currency", currency: d.currency || "EUR" });
-          note.removeAttribute("data-i18n-en"); // ab jetzt ist dieses Skript die Quelle
-          note.innerHTML = '<strong style="color:var(--ink)">' +
-            (en ? ("One-time setup fee: " + eur + ".") : ("Einmalige Einrichtungsgebühr: " + eur + ".")) + "</strong> " +
-            (en ? "No VAT charged (small-business scheme), cancellable monthly. Payment by invoice — bank transfer with QR code."
-                : "Keine Umsatzsteuer (Kleinunternehmer), monatlich kündbar. Bezahlung per Rechnung — Überweisung mit QR-Code.");
-        }
-      }
-    })
-    .catch(function () {});
-})();
+      // Auf dem Handy klappt darüber etwas zu: angetippte Frage im Blick behalten.
+      var top = b.getBoundingClientRect().top;
+      if (top < 80 || top > window.innerHeight * 0.7) window.scrollBy(0, top - 100);
+    });
+  });
 
-// --- Fragios eigenes Chat-Widget site-weit laden ---
-// Wir sind selbst ein Fragio-Kunde: existiert für diese Domain ein Betreiber-Bot,
-// erscheint das Widget (Sprechblase unten rechts) automatisch. Nicht auf der
-// Testseite (die hat ihre eigene Demo).
-(function () {
-  "use strict";
+  // --- Preise: erscheinen erst, wenn sie in preise.config.js freigegeben sind ---
+  var preise = window.FRAGIO_PREISE, box = document.getElementById("tarife");
+  if (box && preise && preise.veroeffentlicht === true && preise.tarife && preise.tarife.length) {
+    box.innerHTML = preise.tarife.map(function (t) {
+      return "<div><h3>" + esc(t.name) + '</h3><p class="plan-price">' + esc(t.preis) + "</p>" +
+        (t.einheit ? '<p class="form-hint" style="margin-top:0">' + esc(t.einheit) + "</p>" : "") +
+        (t.text ? "<p>" + esc(t.text) + "</p>" : "") +
+        '<ul class="rows">' + (t.merkmale || []).map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>";
+    }).join("");
+    box.hidden = false;
+  }
+
+  // --- Eigener Assistent auf fragio.at ---
+  // Existiert für diese Domain ein Betreiber-Bot, erscheint das Chatfenster unten
+  // rechts. Nicht auf der Testseite, die hat ihre eigene Demo.
   if (/testen(\.html)?$/.test(location.pathname)) return;
   fetch("/api/widget/site")
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (!d || !d.botId) return;
-      if (document.querySelector('script[data-sitebot], script[data-bot-id]')) return;
+      if (!d || !d.botId || document.querySelector("script[data-bot-id]")) return;
       var s = document.createElement("script");
       s.src = "/widget/widget.js";
       s.setAttribute("data-bot-id", d.botId);
