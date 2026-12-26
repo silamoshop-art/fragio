@@ -73,7 +73,7 @@ ohne ihn sind verschlüsselte Kunden-Keys nach Neustart nicht mehr entschlüssel
   lokal via `@xenova/transformers` (kein Ollama). `test:quota/recrawl/billing/trial` grün.
 
 Alle Schritte per CLI-/curl-/Playwright-Tests verifiziert. Tests:
-`test:llm`, `test:crawl`, `test:trial`, `test:quota`, `test:recrawl`, `test:billing`
+`test:llm`, `test:crawl`, `test:trial`, `test:quota`, `test:recrawl`, `test:limits`, `test:billing`
 (im Backend-Workspace).
 
 ### Erweiterungen (Audit-Folgeauftrag)

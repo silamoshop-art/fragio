@@ -42,6 +42,8 @@ const DEMO_MAX_PDFS = 3;
 const DEMO_CONCURRENCY = 3;
 /** Danach keine neuen Seiten mehr beginnen: lieber mit Teilstand testen als lange warten. */
 const DEMO_MAX_CRAWL_MS = 75_000;
+/** Danach keine weiteren Seiten mehr aufbereiten: Die Website verspricht höchstens zwei Minuten. */
+const DEMO_MAX_TOTAL_MS = 105_000;
 /** Test-Kontingent: harte Obergrenze pro Demo-Bot. */
 const DEMO_REQUEST_CAP = 20;
 /** Lebensdauer: 1 Tag; der Cleanup-Cron löscht Demo-Bots endgültig. */
@@ -199,6 +201,7 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
           concurrency: DEMO_CONCURRENCY,
           textOnly: true,
           maxDurationMs: DEMO_MAX_CRAWL_MS,
+          maxTotalMs: DEMO_MAX_TOTAL_MS,
           signal: gone.signal,
         },
       );

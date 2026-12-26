@@ -14,6 +14,7 @@
     "test:trial": "tsx src/cli/test-trial.ts",
     "test:quota": "tsx src/cli/test-quota.ts",
     "test:recrawl": "tsx src/cli/test-recrawl.ts",
+    "test:limits": "tsx src/cli/test-limits.ts",
     "test:billing": "tsx src/cli/test-billing.ts",
     "db:init": "tsx src/cli/db-init.ts",
     "admin:key": "tsx src/cli/admin-key.ts",

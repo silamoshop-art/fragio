@@ -107,7 +107,8 @@ Frühere Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und g
 - **Gesamtdurchlauf** gegen die gebaute Fassung im Produktionsmodus mit Wegwerf-Datenbank, Ersatz-KI und ohne E-Mail-Versand: 31 Prüfungen (Zustimmung, Speicherung, Widerruf, Quellen, Überlast, Verbindungsabbruch, ungültige Adressen, Mengengrenzen, Formular ohne JavaScript).
 - **Layoutsprünge** mit 1,5 s verspäteter Schrift: höchstens 0,047 (KI & Daten bei 1440 px), sonst unter 0,02.
 - **Laden der Startseite** am simulierten Handy (1,6 Mbit/s, 150 ms, 4× langsamerer Prozessor), zwei Reihen mit je 12 abwechselnden Läufen gegen den vorherigen Commit: LCP im Median 1,50 s statt 1,62 s und 1,52 s statt 1,64 s. Gemessen am 25.12., Laborwerte, kein Lighthouse.
-- **Backend:** Build, `test:quota`, `test:recrawl` und `test:trial` (mit Ersatz-KI) bestanden. `test:trial` endet unter Windows danach manchmal mit einer Node-Meldung (`UV_HANDLE_CLOSING`), auch mit dem vorherigen Commit.
+- **Erreichbarkeit beim Einlesen:** Während zwei Websites mit je 50 Seiten gleichzeitig eingelesen wurden, lud die Startseite im Median in 0,17 s (in Ruhe 0,08 s), höchstens in 0,43 s. 233 Aufrufe ohne Fehler, gemessen lokal ohne Netzverzögerung.
+- **Backend:** Build, `test:quota`, `test:recrawl`, `test:limits` und `test:trial` (mit Ersatz-KI) bestanden. `test:trial` endet unter Windows danach manchmal mit einer Node-Meldung (`UV_HANDLE_CLOSING`), auch mit dem vorherigen Commit.
 - Rechtsseiten: Text unverändert gegenüber dem vorherigen Commit.
 
 `test:billing` nicht am Arbeitsrechner mit echten Rechnungen starten: Der Test schreibt PDF-Dateien nach `data/invoices`, auch mit eigener Test-Datenbank.

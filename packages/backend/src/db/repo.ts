@@ -982,6 +982,33 @@ export function insertChunk(
   return chunkId;
 }
 
+export interface PageKnowledge {
+  url: string;
+  title: string | null;
+  contentHash: string;
+  chunks: { content: string; embedding: number[]; tokenCount: number }[];
+}
+
+/**
+ * Wissensbasis eines Bots in einem Zug austauschen. Bis dahin antwortet er aus dem alten
+ * Stand, und wenn etwas fehlschlägt, bleibt dieser vollständig erhalten.
+ */
+export function replaceBotKnowledge(botId: string, pages: PageKnowledge[]): void {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    clearBotKnowledge(botId);
+    for (const p of pages) {
+      upsertPage(botId, p.url, p.title, p.contentHash);
+      for (const c of p.chunks) insertChunk(botId, c.content, c.embedding, p.url, p.title, c.tokenCount);
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
+
 export function countChunks(botId: string): number {
   const row = getDb()
     .prepare("SELECT COUNT(*) AS n FROM chunks WHERE bot_id = ?")

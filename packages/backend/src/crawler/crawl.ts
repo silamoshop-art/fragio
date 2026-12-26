@@ -6,9 +6,9 @@
  * - Begrenzt durch maxPages und maxDepth (Kostenschutz / Free-Tier).
  * - BFS über gefundene <a href>-Links.
  */
-import { chromium, type Browser } from "playwright";
+import { chromium, type Browser, type Page } from "playwright";
 import robotsParserImport from "robots-parser";
-import { guardedFetch, hostIsPublic, isAllowedPort } from "../util/url-guard.js";
+import { guardedFetch, hostIsPublic, isAllowedPort, readUpTo } from "../util/url-guard.js";
 
 // robots-parser ist ein CommonJS-Modul; unter NodeNext die Aufrufsignatur casten.
 const robotsParser = robotsParserImport as unknown as (
@@ -54,6 +54,25 @@ const CONTACT_PATH =
 // Daher deckeln: Impressum + Kontakt/Öffnungszeiten genügen, Rest läuft normal mit.
 const MAX_CONTACT_PAGES = 3;
 
+// Grenzen gegen übergroße Websites: Alles Gelesene liegt bis zur Auswertung im Speicher.
+const MAX_HTML_CHARS = 15_000_000; // je Seite, größere werden übersprungen
+const MAX_TOTAL_HTML_CHARS = 100_000_000; // je Website, danach geht es mit dem Gelesenen weiter
+const MAX_LINKS_PER_PAGE = 5_000;
+const MAX_URL_CHARS = 2_000;
+const MAX_ROBOTS_BYTES = 500_000;
+
+// Abfragen in einer geladenen Seite haben bei Playwright keine eigene Zeitgrenze. Steckt
+// dort ein Skript in einer Endlosschleife, käme der Crawl sonst nie zum Ende.
+const READ_TIMEOUT_MS = 15_000;
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Seite antwortet nicht")), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
 export interface CrawlOptions {
   maxPages?: number;
   maxDepth?: number;
@@ -91,7 +110,7 @@ export interface CrawlResult {
   pages: CrawledPage[];
   /** Same-site .pdf-Links (dedupliziert, auf MAX_PDFS begrenzt), für die PDF-Indexierung. */
   pdfUrls: string[];
-  /** True, wenn die Zeitgrenze erreicht wurde und noch Seiten offen waren. */
+  /** True, wenn die Zeit- oder Größengrenze erreicht wurde und noch Seiten offen waren. */
   truncated: boolean;
 }
 
@@ -123,7 +142,8 @@ function normalizeUrl(raw: string, base: string): string | null {
     if (/[?&](calendar|ical|ics|download|export|attachment|dl)=/i.test(u.search)) return null;
     // Tracking-/Social-Redirect-Links verwerfen (auch same-origin getarnt).
     if (u.search && TRACKING_PARAM.test(u.search)) return null;
-    return u.toString();
+    // Die Adresse geht bei jedem Treffer als Quelle an die KI.
+    return u.href.length > MAX_URL_CHARS ? null : u.href;
   } catch {
     return null;
   }
@@ -173,7 +193,7 @@ function pdfLinkIfSameSite(href: string, base: string, originHost: string): stri
     if (u.search && TRACKING_PARAM.test(u.search)) return null;
     if (siteHost(u.hostname) !== originHost) return null;
     u.hash = "";
-    return u.toString();
+    return u.href.length > MAX_URL_CHARS ? null : u.href;
   } catch {
     return null;
   }
@@ -188,8 +208,8 @@ async function loadRobots(origin: string, publicOnly = false): Promise<ReturnTyp
   try {
     const init = { headers: { "user-agent": CRAWLER_UA }, signal: AbortSignal.timeout(10000) };
     const res = publicOnly ? await guardedFetch(robotsUrl, init) : await fetch(robotsUrl, init);
-    const body = res && res.ok ? (await res.text()).slice(0, 500_000) : "";
-    return robotsParser(robotsUrl, body);
+    const body = res && res.ok ? (await readUpTo(res, MAX_ROBOTS_BYTES)).data : undefined;
+    return robotsParser(robotsUrl, new TextDecoder().decode(body));
   } catch {
     // robots.txt nicht erreichbar -> nichts blockiert.
     return robotsParser(robotsUrl, "");
@@ -213,6 +233,7 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
   const pdfUrls = new Set<string>(); // same-site PDF-Links (Prompt 16 #2)
   const seen = new Set<string>([dedupeKey(start)]);
   const queue: { url: string; depth: number }[] = [{ url: start, depth: 0 }];
+  let htmlChars = 0;
   let lowQueued = 0; // gedeckelte Anzahl Kalender-/Buchungsseiten (LOW_PATH)
   let contactQueued = 0; // gedeckelte Anzahl vorgezogener Kontaktseiten (CONTACT_PATH)
 
@@ -246,6 +267,28 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
       });
     }
 
+    /** Inhalt und Links der geladenen Seite. null = überspringen. */
+    const read = async (page: Page, url: string): Promise<{ html: string; hrefs: string[] } | null> => {
+      // Fehler-/404-Seiten anhand des Titels erkennen (viele Seiten liefern 200 + „Not Found").
+      const title = await page.title().catch(() => "");
+      if (title && NOT_FOUND_TITLE.test(title)) {
+        console.warn(`  ⚠️  ${url} übersprungen (Fehlerseite: "${title.slice(0, 60)}").`);
+        return null;
+      }
+      const html = await page.content();
+      if (html.length > MAX_HTML_CHARS) {
+        console.warn(`  ⚠️  ${url} übersprungen (zu groß).`);
+        return null;
+      }
+      // Vom Browser AUFGELÖSTE URLs (a.href) statt roher Attribute — so werden
+      // <base>-Tag, relative Pfade und Trailing-Slashes exakt so behandelt, wie
+      // der Browser navigieren würde (realer Fall schein-welt.at: <base> + /x/).
+      const hrefs = await page.$$eval("a[href]", (as) =>
+        as.map((a) => (a as HTMLAnchorElement).href || ""),
+      );
+      return { html, hrefs: hrefs.slice(0, MAX_LINKS_PER_PAGE) };
+    };
+
     /** Eine Seite laden. null = überspringen (Fehler, 404, Fehlerseite). */
     const visit = async (
       url: string,
@@ -272,32 +315,19 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
         }
         // kurzes Nachladen für JS-gerenderte Inhalte
         await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-        // Fehler-/404-Seiten anhand des Titels erkennen (viele Seiten liefern 200 + „Not Found").
-        const title = await page.title().catch(() => "");
-        if (title && NOT_FOUND_TITLE.test(title)) {
-          console.warn(`  ⚠️  ${url} übersprungen (Fehlerseite: "${title.slice(0, 60)}").`);
-          return null;
-        }
-        const html = await page.content();
-        // Vom Browser AUFGELÖSTE URLs (a.href) statt roher Attribute — so werden
-        // <base>-Tag, relative Pfade und Trailing-Slashes exakt so behandelt, wie
-        // der Browser navigieren würde (realer Fall schein-welt.at: <base> + /x/).
-        const hrefs = await page.$$eval("a[href]", (as) =>
-          as.map((a) => (a as HTMLAnchorElement).href || ""),
-        );
-        return { html, hrefs };
+        return await withTimeout(read(page, url), READ_TIMEOUT_MS);
       } catch (err) {
         // Einzelne Seite fehlgeschlagen -> überspringen, Crawl fortsetzen.
         if (!opts.signal?.aborted) console.warn(`  ⚠️  ${url} übersprungen: ${(err as Error).message}`);
         return null;
       } finally {
-        await page.close().catch(() => {});
+        await withTimeout(page.close(), 5_000).catch(() => {});
       }
     };
 
     while (queue.length && results.length < maxPages) {
       if (opts.signal?.aborted) throw new Error("Crawl abgebrochen.");
-      if (Date.now() > stopAt) {
+      if (Date.now() > stopAt || htmlChars > MAX_TOTAL_HTML_CHARS) {
         truncated = true;
         break;
       }
@@ -320,6 +350,7 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
         const { url, depth } = batch[i];
         const { html, hrefs } = visited;
         results.push({ url, html, depth });
+        htmlChars += html.length;
 
         // Links einsammeln (nur wenn noch Tiefe/Budget übrig).
         if (depth < maxDepth && results.length < maxPages) {

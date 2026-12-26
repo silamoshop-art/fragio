@@ -39,6 +39,7 @@ npm --workspace @sitebot/backend run db:init
 
 - **DB:** `node:sqlite` (nicht better-sqlite3). `PRAGMA foreign_keys = ON` — Löschen kaskadiert über `bot_id`/`tenant_id`. **INTEGER-Spalten kommen als BigInt zurück.** Schema in `packages/backend/src/db/schema.sql` (wird beim DB-Öffnen automatisch angewandt).
 - **Löschen:** `deleteBot()` entfernt Wissensbasis (inkl. `vec_chunks` ohne FK-Cascade), alle FK-Kinder (Rechnungen inkl. Mahnungs-Zeitstempel, Portal-Login) **und** die Rechnungs-PDFs von der Platte + Logo.
+- **Einlesen:** Modell und Server teilen sich einen Thread. Beim Einlesen deshalb `embedForIndex()` verwenden (nicht `embed()` mit vielen Texten) und fremdes HTML/PDF nur über `crawler/isolated-extractor.ts` auswerten, sonst antwortet der Server so lange niemandem. Prüfen mit `test:limits`.
 - **Betreiberdaten:** `operator.config.json` (Repo-Root, **gitignored**) — Name, Adresse, Bank (IBAN/BIC), UID/Steuerhinweis (Kleinunternehmer), Support-Kontakt. Rechnungsmodul liest ausschließlich hierüber. Fehlt die Datei → sichtbare Platzhalter + Warnung.
 - **Public-URL:** `PUBLIC_BACKEND_URL` (.env) muss in Produktion gesetzt sein (z. B. `https://fragio.at`) — sonst zeigen Widget-Snippet, E-Mail-/Rechnungslinks auf `localhost`.
 - **LLM:** Standard Anthropic Haiku 4.5 (`ANTHROPIC_DEFAULT_MODEL`), Embeddings **lokal** (Xenova, In-Process). System-Prompt pro Bot stabil → Prompt-Caching aktiv (`llm/providers/anthropic.ts`). Kunden können eigenen Key (Anthropic/OpenAI) hinterlegen.

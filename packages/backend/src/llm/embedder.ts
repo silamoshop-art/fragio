@@ -54,6 +54,35 @@ export async function embed(
   return output.tolist();
 }
 
+let turn: Promise<void> = Promise.resolve();
+
+/**
+ * Textstücke beim Einlesen einer Website einbetten.
+ *
+ * Das Modell rechnet im Haupt-Thread: Solange es arbeitet, bekommt niemand eine Antwort.
+ * Deshalb kommt immer nur EIN Textstück an die Reihe, auch wenn zwei Websites gleichzeitig
+ * eingelesen werden, und danach folgt eine Pause für alle übrigen Anfragen. embed() mit
+ * vielen Texten auf einmal hielte den Server bei großen Websites lange an.
+ */
+export async function embedForIndex(texts: string[]): Promise<number[][]> {
+  const vectors: number[][] = [];
+  for (const text of texts) {
+    const previous = turn;
+    let release!: () => void;
+    turn = new Promise((resolve) => (release = resolve));
+    await previous;
+    try {
+      const start = performance.now();
+      vectors.push(...(await embed([text])));
+      const busy = performance.now() - start;
+      await new Promise((resolve) => setTimeout(resolve, Math.max(20, busy / 4)));
+    } finally {
+      release();
+    }
+  }
+  return vectors;
+}
+
 /** Signatur des aktuellen Embedding-Setups (für Index-Reset bei Modellwechsel). */
 export function embedSignature(): string {
   return `${config.EMBEDDING_MODEL}:${config.EMBEDDING_DIM}`;

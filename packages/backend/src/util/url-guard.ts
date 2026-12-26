@@ -179,6 +179,26 @@ export async function guardedFetch(
   return null;
 }
 
+/**
+ * Antwort höchstens bis maxBytes lesen, danach den Download beenden. Auf die angekündigte
+ * Größe (Content-Length) ist bei fremden Servern kein Verlass.
+ */
+export async function readUpTo(
+  res: Response,
+  maxBytes: number,
+): Promise<{ data: Uint8Array; complete: boolean }> {
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  if (res.body) {
+    for await (const part of res.body as unknown as AsyncIterable<Uint8Array>) {
+      parts.push(part);
+      size += part.length;
+      if (size > maxBytes) break;
+    }
+  }
+  return { data: new Uint8Array(Buffer.concat(parts)).subarray(0, maxBytes), complete: size <= maxBytes };
+}
+
 /** Nur Standard-Ports (80/443): schließt interne Dienste wie :3000 oder Caddy :2019 aus. */
 export function isAllowedPort(u: URL): boolean {
   return u.port === "" || u.port === "80" || u.port === "443";

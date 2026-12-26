@@ -41,6 +41,10 @@ const STRIP_SELECTORS = [
   '[class*="breadcrumb" i]',
 ];
 
+// Mehr nimmt der Index je Seite ohnehin nicht auf (siehe maxChunksPerPage).
+export const MAX_TEXT_CHARS = 400_000;
+const MAX_TITLE_CHARS = 300;
+
 export interface ExtractedPage {
   title: string;
   text: string;
@@ -80,13 +84,15 @@ export function extractContent(html: string): ExtractedPage {
         : $("body");
 
   // Blocktrennung: Überschriften/Absätze/Listenpunkte mit Zeilenumbrüchen versehen.
-  root.find("h1,h2,h3,h4,h5,h6,p,li,tr,br").each((_, el) => {
+  // Bewusst über das ganze Dokument: root.find() ergibt denselben Text, vergleicht aber alle
+  // Geschwister miteinander und wird bei großen Seiten langsam.
+  $("h1,h2,h3,h4,h5,h6,p,li,tr,br").each((_, el) => {
     $(el).append("\n");
   });
 
   const raw = root.text();
   const text = normalizeWhitespace(raw);
-  return { title, text };
+  return { title: title.slice(0, MAX_TITLE_CHARS), text: text.slice(0, MAX_TEXT_CHARS) };
 }
 
 /**

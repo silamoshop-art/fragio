@@ -26,7 +26,8 @@ module.exports = {
       max_restarts: 10,
       min_uptime: "10s", // schnelle Crash-Loops als Fehler werten
       watch: false,
-      max_memory_restart: "600M",
+      // Das Embedding-Modell liegt im Prozess: rund 0,8 GB im Betrieb, beim Einlesen bis 1,3 GB.
+      max_memory_restart: "1500M",
       env: { NODE_ENV: "production" },
     },
   ],

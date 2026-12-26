@@ -28,6 +28,23 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Text ohne Satzzeichen (lange Aufzählungen, eingebettete Daten) hart teilen. Sonst entstünde
+ * ein einziges riesiges Textstück, das bei jeder Frage an die KI ginge.
+ */
+function splitLong(sentence: string, maxChars: number): string[] {
+  const parts: string[] = [];
+  let rest = sentence;
+  while (rest.length > maxChars) {
+    const space = rest.lastIndexOf(" ", maxChars);
+    const cut = space > maxChars / 2 ? space : maxChars;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trimStart();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
 export function chunkText(text: string, opts: ChunkOptions = {}): string[] {
   const { targetTokens, overlapTokens, minTokens } = { ...DEFAULTS, ...opts };
   const paragraphs = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -39,7 +56,7 @@ export function chunkText(text: string, opts: ChunkOptions = {}): string[] {
       units.push(p);
     } else {
       let buf = "";
-      for (const sentence of splitSentences(p)) {
+      for (const sentence of splitSentences(p).flatMap((s) => splitLong(s, targetTokens * 4))) {
         if (buf && estimateTokens(buf + " " + sentence) > targetTokens) {
           units.push(buf);
           buf = sentence;

@@ -68,8 +68,10 @@ Siehe [.env.example](.env.example).
 
 Da Antworten über die Anthropic-API laufen und Embeddings ein kleines lokales
 ONNX-Modell nutzen, genügt ein **schlanker Server ohne GPU** (z. B. 2 vCPU /
-2–4 GB RAM). Das Embedding-Modell (~120 MB) lädt einmalig beim ersten Start und
-wird im Volume `sitebot_models` gecached.
+4 GB RAM). Der Serverprozess belegt mit geladenem Modell rund 0,8 GB, beim Einlesen
+großer Websites bis 1,3 GB (gemessen unter Windows), dazu kommt der Browser zum Lesen.
+Das Embedding-Modell (~120 MB) lädt einmalig beim ersten Start und wird im Volume
+`sitebot_models` gecached.
 
 Datenpersistenz: `sitebot_data` (SQLite) und `sitebot_models` (Embedding-Cache)
 sind Named Volumes — beim Neustart bleiben Bots/Wissensbasis und Modell erhalten.
@@ -181,6 +183,9 @@ durch, Widget-CSS nicht hinaus).
    ```
 
    Bei pm2 läuft ohne den Build weiter der alte Stand, weil `dist/` gestartet wird.
+   Hat sich `ecosystem.config.cjs` geändert, statt `pm2 restart` einmal
+   `pm2 delete sitebot-backend && pm2 start ecosystem.config.cjs && pm2 save` ausführen,
+   sonst gelten die alten Einstellungen weiter.
 
 3. **Kurz prüfen:** `/health` meldet `ok`. Startseite am Handy öffnen, eine Website testen,
    eine Frage im Chatfenster stellen, eine Nachricht über das Kontaktformular senden und
