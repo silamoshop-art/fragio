@@ -32,3 +32,6 @@ data/
 Thumbs.db
 simple-variant-images/
 .fragio-codereview/
+
+# Lokale Einstellungen von Claude Code
+.claude/settings.local.json
