@@ -181,7 +181,7 @@
     };
     return row(1, t("p1")) + row(2, t("p2"), pages) + row(3, t("p3"), prepared);
   }
-  function addPage(url) {
+  function addPage(url, known) {
     var k = key(url), li = state.pages[k];
     if (!li) {
       li = document.createElement("li");
@@ -192,6 +192,16 @@
       readsList.appendChild(li);
       if (state.view === "reading") readsList.scrollTop = readsList.scrollHeight;
     }
+    if (known) li.known = true;
+  }
+  // Nicht jede gelesene Seite landet im Wissen des Bots: Fehlerseiten, Rechtstexte und alles nach
+  // Ablauf der Zeit fehlen. In der fertigen Liste steht nur, woraus er antworten kann.
+  function dropUnknown() {
+    Object.keys(state.pages).forEach(function (k) {
+      if (state.pages[k].known) return;
+      state.pages[k].remove();
+      delete state.pages[k];
+    });
   }
   function fail(message) {
     show("error");
@@ -274,7 +284,7 @@
       if (ev === "progress" && d.url) {
         addPage(d.url); pages = readsList.children.length; readsInfo.textContent = count(pages); draw(2);
       } else if (ev === "phase" && d.phase === "indexing") {
-        if (d.url) addPage(d.url);
+        if (d.url) addPage(d.url, true);
         prepared++; draw(3);
       } else if (ev === "done") {
         finished = true;
@@ -293,6 +303,7 @@
     }).finally(function () { clearTimeout(slow); });
   }
   function ready(n, truncated) {
+    dropUnknown();
     show("ready");
     if (document.hidden) document.title = t("readyTab");
     readsInfo.textContent = count(readsList.children.length || n);

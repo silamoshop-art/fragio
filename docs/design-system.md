@@ -88,7 +88,7 @@ Aussagen über das Verhalten des Sprachmodells immer als Absicht formulieren (�
 
 Website und Wartungsplan im Produktfenster bleiben auch auf Englisch deutsch. Die Dokumente unter „Einsatzbereiche“ sind übersetzt.
 
-Backend: Die Demo liest drei Seiten gleichzeitig, ohne Bilder und Schriften, und beginnt nach 75 Sekunden keine neuen Seiten mehr. Alle Sperren und Mengengrenzen gelten unverändert. Schließt der Besucher die Seite, bricht das Lesen ab. Backups enthalten keine Demo-Daten. Kontakt-E-Mails lassen sich direkt beantworten (Reply-To); ohne eingerichteten Versand meldet das Formular einen Fehler.
+Backend: Die Demo liest drei Seiten gleichzeitig, ohne Bilder und Schriften, und beginnt nach 75 Sekunden keine neuen Seiten mehr. Nach 105 Sekunden bereitet sie keine weiteren Seiten mehr auf, damit der Test höchstens rund zwei Minuten dauert. Die fertige Liste zeigt nur Seiten, die der Bot wirklich kennt. Alle Sperren und Mengengrenzen gelten unverändert. Schließt der Besucher die Seite, bricht das Lesen ab. Backups enthalten keine Demo-Daten. Kontakt-E-Mails lassen sich direkt beantworten (Reply-To); ohne eingerichteten Versand meldet das Formular einen Fehler.
 
 Frühere Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und gibt keine internen Fehlertexte mehr aus; `routes/chat.ts` meldet `noAnswer`; `server.ts` leitet `/preise.html` auf `/#preise` und setzt Cache-Zeiten (Schriften ein Jahr, CSS/JS/Bilder zehn Minuten, HTML immer geprüft). SSRF-Schutz, Limits und Zugriffsregeln sind unverändert. Keine neuen npm-Abhängigkeiten.
 
@@ -99,7 +99,7 @@ Frühere Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und g
 - **Darstellung:** 10 Seiten sowie 404 und 410, 23 Breiten von 320 bis 2560 px, Deutsch und Englisch. Kein waagrechtes Scrollen, kein abgeschnittener Text, Textkontrast nach AA (gerechnet bei 320, 768 und 1440 px), keine Konsolenfehler. Größere Textabstände (WCAG 1.4.12) bei 390 px geprüft.
 - **Tastatur:** jede Seite bei 1440 und 390 px durchgetabbt, Fokus immer sichtbar und im Bild. Menü bis 320 × 256 px, das entspricht 400 % Zoom. Chatfenster bei fünf Breiten.
 - **SEO:** je eine H1, eigener Titel und Beschreibung, Canonical, Vorschaubild, Überschriftenfolge, FAQ-Daten gleich dem sichtbaren Text, Sitemap. 27 interne Links erreichbar.
-- **Demo und Anfrage mit nachgebildeten Antworten:** 31 und 39 Prüfungen, dazu acht Fälle der Quellenanzeige in Demo und Chatfenster.
+- **Demo und Anfrage mit nachgebildeten Antworten:** 32 und 39 Prüfungen, dazu acht Fälle der Quellenanzeige in Demo und Chatfenster.
 - **Echte KI (Claude Haiku 4.5):** Demo mit fragio.at und 8 Fragen, Chatfenster der gebauten Fassung mit 6 Fragen. Preis- und Kauffragen auf Deutsch, Englisch und Französisch sowie an einer erfundenen Fahrschule mit Preisliste.
 - **E-Mail:** eine echte Testnachricht über das Kontaktformular, vom Mailserver angenommen. Gilt für den Zugang in der lokalen `.env`; am Server nach der Veröffentlichung wiederholen.
 - **Für Screenreader:** Zugänglichkeitsbaum aller Seiten, der Demo und des Chatfensters aus Chromium. Alle Bedienelemente und Bilder haben Namen oder sind als Schmuck gekennzeichnet. Ersetzt keinen Test mit einem echten Screenreader.
@@ -108,6 +108,8 @@ Frühere Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und g
 - **Layoutsprünge** mit 1,5 s verspäteter Schrift: höchstens 0,047 (KI & Daten bei 1440 px), sonst unter 0,02.
 - **Laden der Startseite** am simulierten Handy (1,6 Mbit/s, 150 ms, 4× langsamerer Prozessor), zwei Reihen mit je 12 abwechselnden Läufen gegen den vorherigen Commit: LCP im Median 1,50 s statt 1,62 s und 1,52 s statt 1,64 s. Gemessen am 25.12., Laborwerte, kein Lighthouse.
 - **Erreichbarkeit beim Einlesen:** Während zwei Websites mit je 50 Seiten gleichzeitig eingelesen wurden, lud die Startseite im Median in 0,17 s (in Ruhe 0,08 s), höchstens in 0,43 s. 233 Aufrufe ohne Fehler, gemessen lokal ohne Netzverzögerung.
+- **Große Website in der Demo:** Von 50 Seiten wurden lokal 41 aufbereitet, bei zwei Tests gleichzeitig je 20. Am Server nicht gemessen.
+- **Demo verlassen:** 86 nachgestellte Besucher gingen zu verschiedenen Zeitpunkten, jeder Platz war nach höchstens 0,2 s wieder frei. Endet der Browser mitten im Lesen, sieht der Besucher eine Fehlermeldung, und vorhandenes Wissen bleibt erhalten.
 - **Backend:** Build, `test:quota`, `test:recrawl`, `test:limits` und `test:trial` (mit Ersatz-KI) bestanden. `test:trial` endet unter Windows danach manchmal mit einer Node-Meldung (`UV_HANDLE_CLOSING`), auch mit dem vorherigen Commit.
 - Rechtsseiten: Text unverändert gegenüber dem vorherigen Commit.
 

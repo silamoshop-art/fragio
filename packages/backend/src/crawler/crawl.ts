@@ -61,9 +61,10 @@ const MAX_LINKS_PER_PAGE = 5_000;
 const MAX_URL_CHARS = 2_000;
 const MAX_ROBOTS_BYTES = 500_000;
 
-// Abfragen in einer geladenen Seite haben bei Playwright keine eigene Zeitgrenze. Steckt
-// dort ein Skript in einer Endlosschleife, käme der Crawl sonst nie zum Ende.
+// Nicht jeder Befehl an den Browser hat eine eigene Zeitgrenze. Steckt ein Skript der Seite in
+// einer Endlosschleife oder endet der Browser während newPage(), antwortet Playwright nie.
 const READ_TIMEOUT_MS = 15_000;
+const CLOSE_TIMEOUT_MS = 5_000;
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout;
@@ -216,7 +217,16 @@ async function loadRobots(origin: string, publicOnly = false): Promise<ReturnTyp
   }
 }
 
+/** Website lesen. Ein Abbruch über opts.signal wirkt sofort, ohne auf den Browser zu warten. */
 export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<CrawlResult> {
+  const aborted = new Promise<never>((_, reject) => {
+    const stop = () => reject(new Error("Crawl abgebrochen."));
+    opts.signal?.addEventListener("abort", stop, { once: true });
+  });
+  return Promise.race([crawlSite(startUrl, opts), aborted]);
+}
+
+async function crawlSite(startUrl: string, opts: CrawlOptions): Promise<CrawlResult> {
   const maxPages = opts.maxPages ?? 50;
   const maxDepth = opts.maxDepth ?? 3;
   const timeoutMs = opts.timeoutMs ?? 20000;
@@ -294,7 +304,7 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
       url: string,
       isStart: boolean,
     ): Promise<{ html: string; hrefs: string[] } | null> => {
-      const page = await context.newPage().catch(() => null);
+      const page = await withTimeout(context.newPage(), READ_TIMEOUT_MS).catch(() => null);
       if (!page) return null;
       try {
         const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
@@ -321,7 +331,7 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
         if (!opts.signal?.aborted) console.warn(`  ⚠️  ${url} übersprungen: ${(err as Error).message}`);
         return null;
       } finally {
-        await withTimeout(page.close(), 5_000).catch(() => {});
+        await withTimeout(page.close(), CLOSE_TIMEOUT_MS).catch(() => {});
       }
     };
 
@@ -416,9 +426,11 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
       }
     }
     if (opts.signal?.aborted) throw new Error("Crawl abgebrochen.");
+    // Nach einem Absturz fehlen Seiten: Das Teilergebnis darf kein vollständiges Wissen ersetzen.
+    if (!browser.isConnected()) throw new Error("Der Browser wurde beim Lesen beendet.");
   } finally {
     opts.signal?.removeEventListener("abort", onAbort);
-    await browser?.close().catch(() => {});
+    if (browser) await withTimeout(browser.close(), CLOSE_TIMEOUT_MS).catch(() => {});
   }
 
   return { pages: results, pdfUrls: [...pdfUrls], truncated };

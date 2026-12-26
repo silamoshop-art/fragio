@@ -4,9 +4,11 @@
  *
  * Startet eine kleine lokale Website mit ungewöhnlichen Seiten und prüft, dass der Server
  * dabei erreichbar bleibt, nichts hängen bleibt und keine riesigen Textstücke entstehen.
+ * Danach fällt der Browser beim Lesen aus.
  */
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { chromium, type Browser } from "playwright";
 import { getDb, closeDb } from "../db/index.js";
 import { createBot, createTenant, countChunks, deleteBot, getBot, updateBot } from "../db/repo.js";
 import { crawlAndIndex } from "../crawler/index.js";
@@ -56,6 +58,34 @@ async function longestPause(work: () => Promise<unknown>): Promise<number> {
   return Math.round(longest);
 }
 
+/** Führt work aus und ruft vor jeder neuen Browserseite onPage auf, um einen Ausfall nachzustellen. */
+async function withFailingBrowser<T>(
+  onPage: (browser: Browser, count: number) => unknown,
+  work: () => Promise<T>,
+): Promise<T> {
+  const launch = chromium.launch;
+  chromium.launch = async (options) => {
+    const browser = await launch.call(chromium, options);
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (contextOptions) => {
+      const context = await newContext(contextOptions);
+      const newPage = context.newPage.bind(context);
+      let count = 0;
+      context.newPage = async () => {
+        await onPage(browser, ++count);
+        return newPage();
+      };
+      return context;
+    };
+    return browser;
+  };
+  try {
+    return await work();
+  } finally {
+    chromium.launch = launch;
+  }
+}
+
 async function main() {
   console.log("── Test der Grenzen beim Einlesen ──\n");
   const server = http.createServer((req, res) => {
@@ -91,6 +121,28 @@ async function main() {
   const pause = await longestPause(() => crawlAndIndex(getBot(bot.id)!).catch(() => {}));
   check(`Server bleibt erreichbar (längste Pause ${pause} ms)`, pause < MAX_PAUSE_MS);
   check(`Wissensbasis nicht leer (${countChunks(bot.id)} Textstücke, vorher ${before})`, countChunks(bot.id) > 0);
+
+  console.log("\n3) Browser fällt beim Lesen aus:");
+  updateBot(bot.id, { crawl_start_url: `${base}/` });
+  const visitor = new AbortController();
+  const ended = await withFailingBrowser(
+    () => new Promise(() => {}), // antwortet nie
+    () =>
+      Promise.race([
+        crawlAndIndex(getBot(bot.id)!, () => setTimeout(() => visitor.abort(), 100), {
+          signal: visitor.signal,
+        }).then(() => false, () => true),
+        new Promise<boolean>((r) => setTimeout(() => r(false), 5_000)),
+      ]),
+  );
+  check("Abbruch wirkt sofort, auch wenn der Browser nicht mehr antwortet", ended);
+  const complete = countChunks(bot.id);
+  const crashed = await withFailingBrowser(
+    (browser, count) => count === 3 && browser.close(),
+    () => crawlAndIndex(getBot(bot.id)!).then(() => false, () => true),
+  );
+  check("Absturz mitten im Lesen wird als Fehler gemeldet", crashed);
+  check(`Vorhandene Wissensbasis bleibt (${countChunks(bot.id)} von ${complete} Textstücken)`, countChunks(bot.id) === complete);
 
   deleteBot(bot.id);
   db.prepare("DELETE FROM tenants WHERE email=?").run(EMAIL);
