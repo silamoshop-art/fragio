@@ -52,7 +52,7 @@ interface Branding {
 const DEFAULTS: Required<Branding> = {
   botName: "Website-Assistent",
   primaryColor: "#4f46e5",
-  greeting: "Hallo! Frag mich etwas über diese Website.",
+  greeting: "Hallo! Fragen Sie mich etwas zu dieser Website.",
   logoUrl: "",
 };
 
@@ -110,7 +110,7 @@ export async function widgetConfigRoutes(app: FastifyInstance): Promise<void> {
       leadCapture: !!bot.lead_capture,
       leadIntro:
         bot.lead_intro ||
-        "Ich konnte deine Frage nicht aus der Website beantworten. Sollen wir uns bei dir melden? Hinterlasse einfach deine Kontaktdaten.",
+        "Ich konnte Ihre Frage nicht aus der Website beantworten. Sollen wir uns bei Ihnen melden? Hinterlassen Sie einfach Ihre Kontaktdaten.",
       bookingUrl: bot.booking_url || "",
       // Position der Sprechblase: Ecke + genauer Abstand (px), begrenzt auf 0–400.
       position: normalizeWidgetPosition(bot.widget_position),

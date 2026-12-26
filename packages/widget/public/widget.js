@@ -37,7 +37,7 @@
   var cfg = {
     botName: "Website-Assistent",
     primaryColor: "#4f46e5",
-    greeting: "Hallo! Frag mich etwas über die Inhalte von fragio.at.",
+    greeting: "Hallo! Fragen Sie mich etwas zu den Inhalten von fragio.at.",
     logoUrl: "",
     aiNotice:
       "Ich bin ein KI-Assistent, kein Mensch. Ich kenne nur die Inhalte von fragio.at. " +
@@ -46,15 +46,15 @@
     lang: "de-DE",
     leadCapture: false,
     leadIntro:
-      "Ich konnte deine Frage nicht aus der Website beantworten. Sollen wir uns bei dir melden? Hinterlasse einfach deine Kontaktdaten.",
+      "Ich konnte Ihre Frage nicht aus der Website beantworten. Sollen wir uns bei Ihnen melden? Hinterlassen Sie einfach Ihre Kontaktdaten.",
     bookingUrl: "",
     position: "bottom-right", // bottom-right | bottom-left | top-right | top-left
     offsetX: 20, // genauer Abstand von der horizontalen Kante (px)
     offsetY: 20, // genauer Abstand von der vertikalen Kante (px)
     consentNotice:
-      "Dies ist ein KI-Chatbot. Zur Beantwortung werden deine Nachrichten an einen " +
-      "KI-Dienstleister (Anthropic, USA) übermittelt — das ist für die Nutzung des Chats " +
-      "notwendig. Zusätzlich kannst du erlauben, dass wir den Gesprächsverlauf zur " +
+      "Dies ist ein KI-Chatbot. Zur Beantwortung werden Ihre Nachrichten an einen " +
+      "KI-Dienstleister (Anthropic, USA) übermittelt. Das ist für die Nutzung des Chats " +
+      "notwendig. Zusätzlich können Sie erlauben, dass wir den Gesprächsverlauf zur " +
       "Verbesserung und für Statistiken speichern. Details in der Datenschutzerklärung.",
     privacyUrl: "",
   };
@@ -90,6 +90,8 @@
   var history = [];
   var HISTORY_MAX = 6;
 
+  var UNAVAILABLE = "Der Chat ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.";
+
   // ---- SSE-über-fetch Client ----
   function streamChat(message, on) {
     fetch(apiBase + "/api/chat/" + encodeURIComponent(botId), {
@@ -104,7 +106,13 @@
       }),
     })
       .then(function (res) {
-        if (!res.ok || !res.body) return on.error("HTTP " + res.status);
+        if (!res.ok || !res.body) {
+          return on.error(
+            res.status === 429
+              ? "Gerade kommen zu viele Anfragen an. Bitte versuchen Sie es in einer Minute noch einmal."
+              : UNAVAILABLE
+          );
+        }
         var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
         function pump() {
           return reader.read().then(function (r) {
@@ -122,14 +130,15 @@
               try { p = data ? JSON.parse(data) : {}; } catch (e) {}
               if (ev === "meta") on.meta(p);
               else if (ev === "token") on.token(p.t || "");
-              else if (ev === "error") on.error(p.message || "Fehler");
+              else if (ev === "done") on.finish(p);
+              else if (ev === "error") on.error(p.message || UNAVAILABLE);
             }
             return pump();
           });
         }
         return pump();
       })
-      .catch(function (e) { on.error(String(e)); });
+      .catch(function () { on.error(UNAVAILABLE); });
   }
 
   // ---- UI im Shadow DOM aufbauen ----
@@ -146,6 +155,7 @@
 
     var container = document.createElement("div");
     container.className = "sb-root";
+    container.lang = "de"; // Die Oberfläche ist deutsch, auch wenn die Seite auf Englisch steht.
     container.innerHTML = template(cfg);
     root.appendChild(container);
     document.body.appendChild(host);
@@ -161,7 +171,29 @@
     var acceptBtn = root.querySelector(".sb-consent-accept");
     var rejectBtn = root.querySelector(".sb-consent-reject");
 
+    // Logo und Vorschlagsfragen erst beim ersten Öffnen laden. Die meisten Besucher öffnen
+    // den Chat nie; sonst lüde jede Seite beides umsonst.
+    var loaded = false, started = false;
+    function loadOnce() {
+      if (loaded) return;
+      loaded = true;
+      var logo = root.querySelector("img.sb-logo");
+      if (logo) logo.src = logo.getAttribute("data-src");
+      // Fehler ignorieren: Der Chat funktioniert auch ohne Vorschläge.
+      fetch(apiBase + "/api/widget/" + encodeURIComponent(botId) + "/top-questions")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && d.questions && !started) renderSuggestions(d.questions); })
+        .catch(function () {});
+    }
+
+    // Bis 480px (auch bei starkem Zoom) füllt der Chat den Bildschirm und ist damit modal.
+    function fullscreen() {
+      return !!(window.matchMedia && window.matchMedia("(max-width:480px)").matches);
+    }
     function open() {
+      loadOnce();
+      if (fullscreen()) panel.setAttribute("aria-modal", "true");
+      else panel.removeAttribute("aria-modal");
       panel.classList.add("sb-open");
       launcher.setAttribute("aria-expanded", "true");
       setTimeout(function () { input.focus(); }, 50);
@@ -169,12 +201,41 @@
     function close() {
       panel.classList.remove("sb-open");
       launcher.setAttribute("aria-expanded", "false");
+      // Nur zurückspringen, wenn der Fokus im Chat war, nicht aus der Seite heraus.
+      if (root.activeElement) launcher.focus();
     }
-    function showConsent() { consent.classList.add("sb-open"); }
-    function hideConsent() { consent.classList.remove("sb-open"); }
+    function showConsent() {
+      consent.classList.add("sb-open");
+      launcher.setAttribute("aria-expanded", "true");
+      setTimeout(function () { consent.focus(); }, 50);
+    }
+    function hideConsent() {
+      consent.classList.remove("sb-open");
+      launcher.setAttribute("aria-expanded", "false");
+    }
+    // Escape schließt Chat bzw. Hinweis, auch wenn der Fokus gerade auf der Seite liegt.
+    // Ohne Auswahl wird nichts gespeichert oder gesendet.
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (consent.classList.contains("sb-open")) { hideConsent(); if (root.activeElement) launcher.focus(); }
+      else if (panel.classList.contains("sb-open")) close();
+    });
+    // Füllt der Chat den Bildschirm, bleibt der Tab-Fokus darin. Sonst wanderte er
+    // unsichtbar durch die verdeckte Seite.
+    panel.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || !fullscreen()) return;
+      var f = [].filter.call(panel.querySelectorAll("button,a[href],input,textarea"), function (el) {
+        return !el.disabled && el.getClientRects().length > 0;
+      });
+      var edge = e.shiftKey ? f[0] : f[f.length - 1];
+      if (root.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? f[f.length - 1] : f[0]).focus();
+    });
 
     launcher.addEventListener("click", function () {
       if (panel.classList.contains("sb-open")) return close();
+      if (consent.classList.contains("sb-open")) return hideConsent();
       // Einwilligung ist Voraussetzung. Ohne Zustimmung erst das Popup zeigen;
       // der Chat bleibt inaktiv, bis „Annehmen“ geklickt wurde.
       if (!hasConsent()) return showConsent();
@@ -204,6 +265,11 @@
       hideConsent();
       open();
     });
+    // Die Wahl lässt sich jederzeit ändern (Widerruf so einfach wie die Zustimmung).
+    root.querySelector(".sb-privacy").addEventListener("click", function () {
+      panel.classList.remove("sb-open");
+      showConsent();
+    });
 
     function addMsg(role, text) {
       var row = document.createElement("div");
@@ -216,12 +282,26 @@
       log.scrollTop = log.scrollHeight;
       return bubble;
     }
-    function addSources(sources) {
+    // Adressen vergleichbar machen: Protokoll, www., Anker und Schrägstrich am Ende sind egal.
+    function urlKey(u) {
+      return String(u || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/#.*$/, "").replace(/\/$/, "").toLowerCase();
+    }
+    /* Der Server meldet alle durchsuchten Seiten, die passendste zuerst. Als Quelle zählt nur,
+       was die Antwort selbst verlinkt. Ein Verweis auf Kontakt oder Impressum ist meist eine
+       Einladung: Er zählt nur, wenn so eine Seite auch am besten zur Frage passt. Gibt es
+       keine Quelle, stehen hier die durchsuchten Seiten, und auch so benannt. */
+    function addSources(sources, answer) {
       if (!sources || !sources.length) return;
+      var contact = /\/(kontakt|contact|impressum|imprint)/, best = urlKey(sources[0].url), linked = {};
+      answer.replace(/\]\((https?:\/\/[^\s)]+)\)/g, function (_m, url) { linked[urlKey(url)] = 1; return ""; });
+      var cited = sources.filter(function (s) {
+        var k = urlKey(s.url);
+        return k && linked[k] && (!contact.test(k) || contact.test(best));
+      });
       var row = document.createElement("div");
       row.className = "sb-sources";
-      row.appendChild(document.createTextNode("Quellen: "));
-      sources.forEach(function (s, i) {
+      row.appendChild(document.createTextNode(cited.length > 1 ? "Quellen: " : cited.length ? "Quelle: " : "Durchsuchte Seiten: "));
+      (cited.length ? cited : sources.slice(0, 3)).forEach(function (s, i) {
         if (i > 0) row.appendChild(document.createTextNode(" · "));
         if (s.url) {
           var a = document.createElement("a");
@@ -240,7 +320,11 @@
     // der Button verborgen (Graceful Degradation) — der Chat funktioniert normal.
     (function setupVoice() {
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || !micBtn) { if (micBtn) micBtn.hidden = true; return; }
+      // Verbietet die Seite das Mikrofon (Permissions-Policy, so auf fragio.at), gäbe es
+      // nur eine Taste ohne Wirkung. Dann bleibt sie verborgen.
+      var policy = document.permissionsPolicy || document.featurePolicy;
+      var blocked = !!(policy && policy.allowsFeature && !policy.allowsFeature("microphone"));
+      if (!SR || !micBtn || blocked) { if (micBtn) micBtn.hidden = true; return; }
       micBtn.hidden = false;
       var rec = null, listening = false, base = "";
       micBtn.addEventListener("click", function () {
@@ -256,7 +340,7 @@
             listening = true;
             micBtn.classList.add("sb-listening");
             micBtn.setAttribute("aria-label", "Aufnahme stoppen");
-            input.setAttribute("placeholder", "Sprich jetzt …");
+            input.setAttribute("placeholder", "Bitte sprechen …");
           };
           rec.onresult = function (e) {
             var finalText = "", interim = "";
@@ -289,12 +373,15 @@
     function sendQuestion(q) {
       q = (q || "").trim();
       if (!q) return;
+      started = true;
       removeSuggestions(); // Starter-Vorschläge ausblenden, sobald das Gespräch läuft
       addMsg("user", q);
       var bubble = addMsg("bot", "");
       bubble.classList.add("sb-typing");
       bubble.textContent = "…";
-      var first = true, sources = null, acc = "", msgId = null, answered = true, escalated = false;
+      var first = true, sources = null, acc = "", msgId = null, answered = true, escalated = false, failed = false;
+      // Screenreader sollen die fertige Antwort vorlesen, nicht jeden Zwischenstand.
+      log.setAttribute("aria-busy", "true");
       streamChat(q, {
         meta: function (m) {
           sources = m.sources;
@@ -309,10 +396,19 @@
           bubble.innerHTML = renderMarkdown(acc);
           log.scrollTop = log.scrollHeight;
         },
-        error: function (msg) { bubble.classList.remove("sb-typing"); bubble.textContent = msg; },
+        // „Steht nicht auf der Website“: dann keine durchsuchten Seiten als Beleg zeigen.
+        finish: function (d) { if (d.noAnswer) { sources = null; answered = false; } },
+        error: function (msg) {
+          failed = true;
+          bubble.classList.remove("sb-typing");
+          bubble.textContent = msg;
+          log.removeAttribute("aria-busy");
+        },
         done: function () {
-          if (first) { bubble.classList.remove("sb-typing"); bubble.textContent = "(keine Antwort)"; }
-          addSources(sources);
+          log.removeAttribute("aria-busy");
+          if (failed) return;
+          if (first) { bubble.classList.remove("sb-typing"); bubble.textContent = UNAVAILABLE; return; }
+          addSources(sources, acc);
           // Bewertung (Daumen hoch/runter) unter jede echte Antwort.
           if (acc && msgId) addFeedback(msgId);
           // Abgeschlossenen Austausch dem Verlauf hinzufügen (für Folgefragen).
@@ -359,11 +455,6 @@
       log.scrollTop = log.scrollHeight;
       suggestionsRow = row;
     }
-    // Vorschläge laden (Fehler ignorieren — der Chat funktioniert auch ohne).
-    fetch(apiBase + "/api/widget/" + encodeURIComponent(botId) + "/top-questions")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.questions) renderSuggestions(d.questions); })
-      .catch(function () {});
 
     // ---- Bewertung: Daumen hoch/runter ----
     function addFeedback(msgId) {
@@ -379,7 +470,7 @@
         done = true;
         row.classList.add("sb-voted");
         btn.classList.add("sb-fb-active");
-        label.textContent = "Danke für dein Feedback!";
+        label.textContent = "Danke für Ihre Rückmeldung.";
         try {
           fetch(apiBase + "/api/chat/" + encodeURIComponent(botId) + "/feedback", {
             method: "POST",
@@ -390,9 +481,9 @@
         } catch (e) {}
       }
       var THUMB_UP =
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+        '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
       var THUMB_DOWN =
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+        '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
       [["up", THUMB_UP, "Hilfreich"], ["down", THUMB_DOWN, "Nicht hilfreich"]].forEach(function (v) {
         var b = document.createElement("button");
         b.type = "button";
@@ -438,10 +529,10 @@
         var f = document.createElement("form");
         f.className = "sb-lead-form";
         f.innerHTML =
-          '<input class="sb-lead-name" type="text" placeholder="Name (optional)" autocomplete="name" maxlength="120" />' +
-          '<input class="sb-lead-email" type="email" placeholder="E-Mail" autocomplete="email" maxlength="200" />' +
-          '<input class="sb-lead-phone" type="tel" placeholder="Telefon (optional)" autocomplete="tel" maxlength="60" />' +
-          '<textarea class="sb-lead-msg" rows="2" placeholder="Dein Anliegen (optional)" maxlength="2000"></textarea>' +
+          '<input class="sb-lead-name" type="text" placeholder="Name (optional)" aria-label="Name (optional)" autocomplete="name" maxlength="120" />' +
+          '<input class="sb-lead-email" type="email" placeholder="E-Mail" aria-label="E-Mail" autocomplete="email" maxlength="200" />' +
+          '<input class="sb-lead-phone" type="tel" placeholder="Telefon (optional)" aria-label="Telefon (optional)" autocomplete="tel" maxlength="60" />' +
+          '<textarea class="sb-lead-msg" rows="2" placeholder="Ihr Anliegen (optional)" aria-label="Ihr Anliegen (optional)" maxlength="2000"></textarea>' +
           '<button class="sb-lead-submit" type="submit">Absenden</button>' +
           '<p class="sb-lead-hint" aria-live="polite"></p>';
         var hint = f.querySelector(".sb-lead-hint");
@@ -471,7 +562,7 @@
             .then(function (r) {
               if (!r.ok) throw new Error("HTTP " + r.status);
               card.innerHTML =
-                '<p class="sb-lead-done">Danke! Wir haben deine Anfrage erhalten und melden uns bei dir.</p>';
+                '<p class="sb-lead-done">Danke. Wir haben Ihre Anfrage erhalten und melden uns bei Ihnen.</p>';
             })
             .catch(function () {
               btn.disabled = false;
@@ -490,31 +581,32 @@
 
   function template(c) {
     var logo = c.logoUrl
-      ? '<img class="sb-logo" src="' + escapeAttr(c.logoUrl) + '" alt="" />'
-      : '<span class="sb-logo sb-logo-fallback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>';
+      ? '<img class="sb-logo" data-src="' + escapeAttr(c.logoUrl) + '" alt="" />'
+      : '<span class="sb-logo sb-logo-fallback"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>';
     return (
       '<button class="sb-launcher" aria-label="Chat öffnen" aria-expanded="false">' +
-      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+      '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
       "</button>" +
       '<section class="sb-panel" role="dialog" aria-label="Chat">' +
-      '  <header class="sb-header">' +
+      '  <div class="sb-header">' +
       "    " + logo +
       '    <span class="sb-title">' + escapeHtml(c.botName) + "</span>" +
       '    <button class="sb-close" aria-label="Schließen">✕</button>' +
-      "  </header>" +
+      "  </div>" +
       '  <div class="sb-log" aria-live="polite"></div>' +
-      '  <div class="sb-notice">' + escapeHtml(c.aiNotice) + "</div>" +
+      '  <div class="sb-notice">' + escapeHtml(c.aiNotice) +
+      ' <button class="sb-privacy" type="button">Speicherung ändern</button></div>' +
       '  <form class="sb-form">' +
       '    <button class="sb-mic" type="button" aria-label="Frage per Sprache eingeben" title="Frage per Sprache eingeben" hidden>' +
-      '      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>' +
+      '      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>' +
       "    </button>" +
-      '    <input class="sb-input" type="text" placeholder="Nachricht schreiben…" autocomplete="off" maxlength="2000" />' +
+      '    <input class="sb-input" type="text" placeholder="Nachricht schreiben…" aria-label="Nachricht" autocomplete="off" maxlength="2000" />' +
       '    <button class="sb-send" type="submit" aria-label="Senden">' +
-      '      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' +
+      '      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' +
       "    </button>" +
       "  </form>" +
       "</section>" +
-      '<section class="sb-consent" role="dialog" aria-modal="true" aria-label="Einwilligung">' +
+      '<section class="sb-consent" role="dialog" aria-label="Hinweis zum KI-Chatbot" tabindex="-1">' +
       '  <div class="sb-consent-box">' +
       '    <h3 class="sb-consent-title">Hinweis zum KI-Chatbot</h3>' +
       '    <p class="sb-consent-text">' + escapeHtml(c.consentNotice) + "</p>" +
@@ -523,7 +615,7 @@
       '" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>' +
       "    </p>" +
       '    <div class="sb-consent-actions">' +
-      '      <button class="sb-consent-accept" type="button">Annehmen — Verlauf für Statistiken speichern</button>' +
+      '      <button class="sb-consent-accept" type="button">Annehmen und Verlauf für Statistiken speichern</button>' +
       '      <button class="sb-consent-reject" type="button">Nur notwendige Verarbeitung</button>' +
       "    </div>" +
       "  </div>" +
@@ -531,7 +623,21 @@
     );
   }
 
+  /** Markenfarbe so weit abdunkeln, dass Weiß darauf und sie selbst auf Hellgrau lesbar ist (WCAG 4,5:1). */
+  function readable(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return hex;
+    var c = [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16); });
+    function lum(v) {
+      var a = v.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    }
+    while (1.05 / (lum(c) + 0.05) < 4.85) c = c.map(function (x) { return Math.floor(x * 0.97); });
+    return "#" + c.map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  }
+
   function css(brand, position, offsetX, offsetY) {
+    brand = readable(brand);
     // Ausrichtung: eine der vier Ecken. Legacy 'right'/'left' -> unten.
     var p = position || "bottom-right";
     if (p === "right") p = "bottom-right";
@@ -546,13 +652,17 @@
       ".sb-root{--sb-brand:" + brand + ";--sb-radius:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}",
       ".sb-launcher{position:fixed;" + horiz + ":" + ox + "px;" + vert + ":" + oy + "px;z-index:2147483000;width:56px;height:56px;border-radius:50%;border:0;background:var(--sb-brand);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s;}",
       ".sb-launcher:hover{transform:scale(1.06);}",
-      ".sb-panel{position:fixed;" + horiz + ":" + ox + "px;" + vert + ":" + panelOy + "px;z-index:2147483000;width:370px;max-width:calc(100vw - 40px);height:560px;max-height:calc(100vh - 120px);background:#fff;color:#111;border-radius:var(--sb-radius);box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s;}",
-      ".sb-panel.sb-open{opacity:1;transform:none;pointer-events:auto;}",
+      ".sb-panel{position:fixed;" + horiz + ":" + ox + "px;" + vert + ":" + panelOy + "px;z-index:2147483000;width:370px;max-width:calc(100vw - 40px);height:560px;max-height:calc(100vh - 120px);background:#fff;color:#111;border-radius:var(--sb-radius);box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s;}",
+      ".sb-panel.sb-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;}",
       ".sb-header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--sb-brand);color:#fff;}",
       ".sb-logo{width:28px;height:28px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;}",
       ".sb-title{font-weight:600;font-size:15px;flex:1;}",
-      ".sb-close{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;opacity:.85;}",
-      ".sb-close:hover{opacity:1;}",
+      ".sb-close{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;width:40px;height:40px;margin:-6px -10px -6px 0;border-radius:8px;}",
+      ".sb-close:hover{background:rgba(255,255,255,.18);}",
+      "button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0b1220;outline-offset:2px;}",
+      ".sb-launcher:focus-visible,.sb-header button:focus-visible{outline-color:#fff;box-shadow:0 0 0 5px #0b1220;}",
+      ".sb-consent:focus{outline:none;}",
+      ".sb-input::placeholder,.sb-lead-form ::placeholder{color:#5b6275;opacity:1;}",
       ".sb-log{flex:1;overflow-y:auto;padding:16px;background:#f7f8fb;}",
       ".sb-msg{display:flex;margin:8px 0;}",
       ".sb-user{justify-content:flex-end;}",
@@ -560,17 +670,16 @@
       ".sb-bot .sb-bubble{background:#fff;border:1px solid #e6e8ef;border-bottom-left-radius:4px;}",
       ".sb-user .sb-bubble{background:var(--sb-brand);color:#fff;border-bottom-right-radius:4px;}",
       ".sb-bubble a{color:var(--sb-brand);text-decoration:underline;word-break:break-word;}",
-      ".sb-typing{color:#999;}",
-      ".sb-sources{font-size:11px;color:#7a8194;margin:2px 4px 10px;}",
-      ".sb-sources a{color:var(--sb-brand);text-decoration:none;}",
-      ".sb-sources a:hover{text-decoration:underline;}",
+      ".sb-typing{color:#5b6275;}",
+      ".sb-sources{font-size:12px;color:#5b6275;margin:2px 4px 10px;}",
+      ".sb-sources a{color:var(--sb-brand);text-decoration:underline;}",
       ".sb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 4px 10px;}",
       ".sb-chip{background:#fff;border:1px solid #dfe2ec;color:var(--sb-brand);border-radius:14px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.2;text-align:left;font-family:inherit;}",
       ".sb-chip:hover{border-color:var(--sb-brand);background:#f4f5fb;}",
       ".sb-feedback{display:flex;align-items:center;gap:6px;margin:0 4px 10px;}",
-      ".sb-feedback-label{font-size:11px;color:#8a90a2;}",
-      ".sb-fb{background:transparent;border:1px solid #e6e8ef;border-radius:12px;padding:2px 8px;font-size:13px;line-height:1.4;cursor:pointer;opacity:.75;}",
-      ".sb-fb:hover{opacity:1;border-color:var(--sb-brand);}",
+      ".sb-feedback-label{font-size:12px;color:#5b6275;}",
+      ".sb-fb{background:transparent;border:1px solid #e6e8ef;border-radius:12px;padding:6px 11px;font-size:13px;line-height:1.4;color:#3d4456;cursor:pointer;}",
+      ".sb-fb:hover{border-color:var(--sb-brand);}",
       ".sb-fb-active{opacity:1;border-color:var(--sb-brand);background:#f4f5fb;}",
       ".sb-voted .sb-fb{cursor:default;}",
       ".sb-lead{background:#fff;border:1px solid #e6e8ef;border-radius:14px;padding:14px;margin:2px 4px 12px;}",
@@ -578,18 +687,19 @@
       ".sb-book{display:block;text-align:center;background:var(--sb-brand);color:#fff;text-decoration:none;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:0 0 10px;}",
       ".sb-book:hover{opacity:.92;}",
       ".sb-lead-form{display:flex;flex-direction:column;gap:7px;}",
-      ".sb-lead-form input,.sb-lead-form textarea{border:1px solid #dfe2ec;border-radius:9px;padding:9px 11px;font-size:13.5px;font-family:inherit;color:#111;outline:none;width:100%;box-sizing:border-box;}",
+      ".sb-lead-form input,.sb-lead-form textarea{border:1px solid #dfe2ec;border-radius:9px;padding:9px 11px;font-size:13.5px;font-family:inherit;color:#111;width:100%;box-sizing:border-box;}",
       ".sb-lead-form input:focus,.sb-lead-form textarea:focus{border-color:var(--sb-brand);}",
       ".sb-lead-form textarea{resize:vertical;}",
       ".sb-lead-submit{background:var(--sb-brand);color:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer;}",
       ".sb-lead-submit:disabled{opacity:.6;cursor:default;}",
-      ".sb-lead-hint{margin:2px 0 0;font-size:12px;color:#8a90a2;min-height:1px;}",
+      ".sb-lead-hint{margin:2px 0 0;font-size:12px;color:#5b6275;min-height:1px;}",
       ".sb-lead-err{color:#c0392b;}",
       ".sb-lead-done{margin:0;font-size:13.5px;line-height:1.45;color:#166534;}",
       ".sb-fb svg{display:block;}",
-      ".sb-notice{font-size:11px;color:#8a90a2;padding:6px 16px;background:#f7f8fb;border-top:1px solid #eef0f5;}",
+      ".sb-notice{font-size:12px;color:#5b6275;padding:6px 16px;background:#f7f8fb;border-top:1px solid #eef0f5;}",
+      ".sb-privacy{background:none;border:0;padding:4px 0;font:inherit;color:#3d4456;text-decoration:underline;cursor:pointer;}",
       ".sb-form{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #eef0f5;background:#fff;}",
-      ".sb-input{flex:1;border:1px solid #dfe2ec;border-radius:20px;padding:10px 14px;font-size:14px;outline:none;color:#111;}",
+      ".sb-input{flex:1;min-width:0;border:1px solid #7d8496;border-radius:20px;padding:10px 14px;font-size:14px;color:#111;}",
       ".sb-input:focus{border-color:var(--sb-brand);}",
       ".sb-send{width:40px;height:40px;border-radius:50%;border:0;background:var(--sb-brand);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}",
       ".sb-mic{width:40px;height:40px;border-radius:50%;border:0;background:#eceef3;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:background .15s;}",
@@ -598,18 +708,19 @@
       ".sb-mic.sb-listening{background:var(--sb-brand);color:#fff;animation:sb-pulse 1.3s infinite;}",
       "@keyframes sb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0);}50%{box-shadow:0 0 0 6px rgba(0,0,0,.10);}}",
       // Consent-Popup: gleiche Position wie das Panel, über allem, blockiert bis zur Entscheidung.
-      ".sb-consent{position:fixed;" + horiz + ":" + ox + "px;" + vert + ":" + panelOy + "px;z-index:2147483001;width:370px;max-width:calc(100vw - 40px);background:#fff;color:#111;border-radius:var(--sb-radius);box-shadow:0 12px 40px rgba(0,0,0,.28);opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s;}",
-      ".sb-consent.sb-open{opacity:1;transform:none;pointer-events:auto;}",
+      ".sb-consent{position:fixed;" + horiz + ":" + ox + "px;" + vert + ":" + panelOy + "px;z-index:2147483001;width:370px;max-width:calc(100vw - 40px);background:#fff;color:#111;border-radius:var(--sb-radius);box-shadow:0 12px 40px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s;}",
+      ".sb-consent.sb-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;}",
       ".sb-consent-box{padding:20px;}",
       ".sb-consent-title{margin:0 0 10px;font-size:15px;font-weight:700;color:#111;}",
       ".sb-consent-text{margin:0 0 12px;font-size:13px;line-height:1.5;color:#333;}",
       ".sb-consent-privacy-wrap{margin:0 0 16px;font-size:13px;}",
-      ".sb-consent-privacy{color:#1a73e8;font-weight:600;text-decoration:underline;cursor:pointer;}",
+      ".sb-consent-privacy{color:#1559b7;font-weight:600;text-decoration:underline;cursor:pointer;}",
       ".sb-consent-actions{display:flex;flex-direction:column;gap:8px;}",
       ".sb-consent-actions button{width:100%;padding:11px 12px;border-radius:10px;border:0;font-size:14px;font-weight:600;cursor:pointer;line-height:1.3;}",
-      ".sb-consent-accept{background:var(--sb-brand);color:#fff;}",
-      ".sb-consent-reject{background:#eceef3;color:#333;}",
-      "@media (max-width:480px){.sb-panel{right:0;bottom:0;top:auto;left:auto;width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;}.sb-launcher{" + horiz + ":16px;" + vert + ":16px;}.sb-consent{right:12px;left:12px;" + vert + ":88px;width:auto;max-width:none;}}",
+      ".sb-consent-accept,.sb-consent-reject{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #4a5163;font-family:inherit;}",
+      ".sb-consent-actions button:hover{background:#eceef3;}",
+      "@media (max-width:480px){.sb-panel{right:0;bottom:0;top:auto;left:auto;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;}.sb-input,.sb-lead-form input,.sb-lead-form textarea{font-size:16px;}.sb-launcher{" + horiz + ":16px;" + vert + ":16px;}.sb-consent{max-height:calc(100vh - 100px);overflow-y:auto;right:12px;left:12px;" + vert + ":88px;width:auto;max-width:none;}}",
+      "@media (prefers-reduced-motion:reduce){.sb-launcher,.sb-panel,.sb-consent,.sb-mic{transition:none;animation:none!important;}}",
     ].join("");
   }
 
@@ -682,6 +793,5 @@
     .then(function () {
       if (document.body) build();
       else window.addEventListener("DOMContentLoaded", build);
-      console.log("[SiteBot] Widget bereit für", botId);
     });
 })();

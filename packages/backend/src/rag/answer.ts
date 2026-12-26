@@ -114,13 +114,13 @@ export interface AnswerMeta {
 
 const FALLBACK_ANSWER =
   "Das kann ich anhand der Inhalte dieser Website leider nicht beantworten. " +
-  "Formuliere deine Frage gern anders oder wende dich direkt an das Team.";
+  "Formulieren Sie Ihre Frage gern anders oder wenden Sie sich direkt an das Team.";
 
 // Rückfrage statt pauschaler Absage (Prompt 15 #3b): kurze/mehrdeutige Folgefrage,
 // zu der auch mit Gesprächskontext nichts Passendes gefunden wurde.
 const CLARIFY_ANSWER =
-  "Das habe ich noch nicht ganz verstanden. Magst du kurz genauer sagen, worauf sich " +
-  "deine Frage bezieht? Dann helfe ich dir direkt weiter.";
+  "Das habe ich noch nicht ganz verstanden. Können Sie kurz genauer sagen, worauf sich " +
+  "Ihre Frage bezieht? Dann helfe ich Ihnen direkt weiter.";
 
 /** Kurze/mehrdeutige Nachricht (typisch für Folgefragen wie "nein größer"). */
 function isShortQuery(q: string): boolean {
@@ -146,8 +146,8 @@ function looksLikeFollowUp(q: string): boolean {
 // Eskalationsregeln (Anforderung D): definierte Themen, bei denen der Bot
 // grundsätzlich an einen Menschen übergibt, statt selbst zu antworten.
 const ESCALATION_ANSWER =
-  "Diese Frage kläre ich am besten persönlich für dich. Hinterlasse gern deine " +
-  "Kontaktdaten oder wende dich direkt an das Team — wir melden uns zeitnah.";
+  "Diese Frage klärt am besten das Team persönlich mit Ihnen. Bitte wenden Sie sich " +
+  "direkt dorthin.";
 
 /** Liefert das getroffene Eskalations-Stichwort (lowercase-Substring), sonst null. */
 export function matchEscalation(topicsJson: string | null, question: string): string | null {
@@ -199,6 +199,9 @@ const NON_ANSWER_PATTERNS: RegExp[] = [
   /\bgeht\b[^.]*\bnicht hervor\b/i,
   /\bnicht ersichtlich\b/i,
   /\bsteht (leider )?nicht\b[^.]*\b(website|seite|kontext|hier)\b/i,
+  /\bsteht (auf|in) (der|dieser|unserer) (website|webseite|seite) (dazu |leider )*nichts?\b(?! nur)/i,
+  /\bsteht (dazu |dort |hier |darüber |leider )*nichts\b/i,
+  /\b(website|webseite)\b[^.]*\bnicht erwähnt\b/i,
   /\bfinde ich (dazu |hierzu )?(leider )?(nichts|keine)\b/i,
   /\bwende dich\b[^.]*\b(team|unternehmen|direkt)\b/i,
   /\bwenden sie sich\b[^.]*\b(team|unternehmen|direkt)\b/i,

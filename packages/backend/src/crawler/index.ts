@@ -61,6 +61,8 @@ export interface IndexProgress extends CrawlProgress {
 }
 
 export interface IndexResult {
+  /** Zeitgrenze erreicht: Es gab noch weitere Seiten (nur Demo). */
+  truncated: boolean;
   pages: number;
   chunks: number;
 }
@@ -70,6 +72,11 @@ export interface CrawlIndexOptions {
   maxPdfs?: number;
   /** Öffentliche Demo: SSRF-gehärteter Crawl (aufgelöste IP + Port-Prüfung je Anfrage). */
   publicOnly?: boolean;
+  /** Nur Demo: schneller lesen, siehe CrawlOptions. */
+  concurrency?: number;
+  textOnly?: boolean;
+  maxDurationMs?: number;
+  signal?: AbortSignal;
 }
 
 export async function crawlAndIndex(
@@ -80,9 +87,13 @@ export async function crawlAndIndex(
   if (!bot.crawl_start_url) throw new Error("Bot hat keine crawl_start_url.");
 
   // 1) Crawlen (Seiten + verlinkte same-site PDFs).
-  const { pages, pdfUrls } = await crawl(bot.crawl_start_url, {
+  const { pages, pdfUrls, truncated } = await crawl(bot.crawl_start_url, {
     maxPages: bot.crawl_max_pages,
     publicOnly: opts?.publicOnly,
+    concurrency: opts?.concurrency,
+    textOnly: opts?.textOnly,
+    maxDurationMs: opts?.maxDurationMs,
+    signal: opts?.signal,
     onProgress: (p) =>
       onProgress?.({ ...p, phase: "crawling", chunks: 0 }),
   });
@@ -116,6 +127,7 @@ export async function crawlAndIndex(
   let totalChunks = 0;
   let indexedPages = 0;
   for (const page of extracted) {
+    if (opts?.signal?.aborted) throw new Error("Crawl abgebrochen.");
     const text = stripBoilerplate(page.text, boilerplate);
     if (text.length < 40) continue; // nach Bereinigung leer/trivial -> überspringen
     const title = page.title;
@@ -161,6 +173,7 @@ export async function crawlAndIndex(
   const pdfList =
     opts?.maxPdfs != null ? [...pdfUrls].slice(0, Math.max(0, opts.maxPdfs)) : [...pdfUrls];
   for (const pdfUrl of pdfList) {
+    if (opts?.signal?.aborted) throw new Error("Crawl abgebrochen.");
     if (SKIP_INDEX_PATH.test(pdfUrl)) continue; // rechtliche PDFs (AGB/Datenschutz) auslassen
     let pdfText: string | null = null;
     try {
@@ -204,7 +217,7 @@ export async function crawlAndIndex(
     chunks: totalChunks,
   });
 
-  return { pages: indexedPages, chunks: totalChunks };
+  return { pages: indexedPages, chunks: totalChunks, truncated };
 }
 
 /**

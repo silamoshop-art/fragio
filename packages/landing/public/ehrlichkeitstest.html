@@ -69,7 +69,15 @@
       <section><h2>Ergebnis</h2><p>Aktuell liegt kein veröffentlichter Testlauf vor. Sobald ein Lauf mit Fragenset und den Antworten des Bots dokumentiert ist, wird er hier verlinkt.</p></section>
       <section><h2>Falsche Antwort gefunden?</h2><p data-i18n-en='Please send the question and the website via the <a href="/kontakt.html">contact page</a>. Hints about wrong answers are especially welcome.'>Schicken Sie Frage und Website bitte über die <a href="/kontakt.html">Kontaktseite</a>. Hinweise auf falsche Antworten sind besonders willkommen.</p></section>
     </div>
-    <div class="btn-row" style="margin-top:20px"><a class="btn btn-primary" href="/testen.html">Mit eigenen Fangfragen testen</a></div>
+    <div style="margin-top:36px;max-width:760px"><form class="url-form" action="/testen.html" method="get" novalidate data-url-form>
+        <label for="end-url">Adresse Ihrer Website</label>
+        <div class="url-row">
+          <input class="input" id="end-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.ihre-website.de" />
+          <button type="submit" class="btn btn-primary">Website kostenlos testen</button>
+        </div>
+        <p class="field-error" hidden role="alert"></p>
+        <p class="form-hint" data-i18n-en='No registration required. Please only test websites you are allowed to use. <a href="/datenschutz.html#demo">What happens to the data</a>'>Keine Registrierung erforderlich. Bitte nur Websites testen, die Sie verwenden dürfen. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
+      </form></div>
   </div>
 </main>
 

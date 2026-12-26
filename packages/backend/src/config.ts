@@ -28,6 +28,12 @@ const EnvSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   PORT: z.coerce.number().int().positive().default(3000),
 
+  // Adressen des Reverse-Proxys, dessen X-Forwarded-For geglaubt wird (Komma-Liste, CIDR
+  // erlaubt). Loopback gilt immer. Im Docker-Betrieb kommt Caddy über das Bridge-Gateway
+  // an (172.16.0.0/12, siehe docker-compose.yml). Fehlt es, haben alle Besucher dieselbe
+  // IP und teilen sich ein einziges Anfrage- und Demo-Limit. Nie öffentliche Netze eintragen.
+  TRUSTED_PROXIES: z.string().default(""),
+
   // Öffentliche Basis-URL des Backends (z. B. "https://fragio.at"). Speist ALLE
   // nach außen sichtbaren Links (Widget-Snippet, Vorschau-Link, Portal-/Logo-/
   // Datenschutz-URL, Stripe-Redirects) über util/embed.ts. Ist sie gesetzt, wird

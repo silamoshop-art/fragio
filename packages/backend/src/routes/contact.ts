@@ -11,10 +11,11 @@
  */
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { sendOperatorEmail } from "../notify/email.js";
+import { mailConfigured, sendOperatorEmail } from "../notify/email.js";
 import { isFragioOrigin } from "../util/origin.js";
 import { sha256 } from "../util/id.js";
 import { config } from "../config.js";
+import { expireHits } from "../util/expire-hits.js";
 
 /**
  * IP gesalzen hashen — gleiches Schema wie in routes/chat.ts (hashIp).
@@ -30,6 +31,7 @@ const MIN_FILL_MS = 3000;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const hits = new Map<string, number[]>();
+expireHits(hits, WINDOW_MS);
 
 function rateLimited(ipHash: string): boolean {
   const now = Date.now();
@@ -43,13 +45,15 @@ function rateLimited(ipHash: string): boolean {
   return false;
 }
 
-const OK_HTML = `<!doctype html><html lang="de"><head><meta charset="utf-8" />
+/** Antwortseite für Besucher ohne JavaScript. Enthält nie Eingaben, nur feste Texte. */
+const resultPage = (title: string, text: string): string => `<!doctype html><html lang="de"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex" /><title>Danke — Fragio</title>
+<meta name="robots" content="noindex" /><title>${title} – Fragio</title>
 <link rel="stylesheet" href="/site.css" /></head><body>
-<main id="main"><section class="section"><div class="wrap" style="max-width:640px">
-<h1>Danke, Ihre Nachricht ist angekommen.</h1>
-<p class="section-sub">Ich antworte, so schnell es geht. <a href="/">Zur Startseite</a></p>
+<main id="main"><section class="section"><div class="wrap">
+<h1>${title}</h1>
+<p class="lead" style="margin-top:18px">${text}</p>
+<p style="margin-top:24px"><a href="/">Zur Startseite</a></p>
 </div></section></main></body></html>`;
 
 export async function contactRoutes(app: FastifyInstance): Promise<void> {
@@ -88,11 +92,26 @@ export async function contactRoutes(app: FastifyInstance): Promise<void> {
 
     const ok = () =>
       isForm
-        ? reply.code(200).header("Content-Type", "text/html; charset=utf-8").send(OK_HTML)
+        ? reply
+            .code(200)
+            .header("Content-Type", "text/html; charset=utf-8")
+            .send(resultPage("Danke, Ihre Nachricht ist angekommen.", "Ich antworte, so schnell es geht."))
         : reply.send({ ok: true });
+    const fail = (code: number, error: string) =>
+      isForm
+        ? reply
+            .code(code)
+            .header("Content-Type", "text/html; charset=utf-8")
+            .send(
+              resultPage(
+                "Das Senden hat nicht geklappt.",
+                `${error} Sie können auch direkt an peter.fragio@gmail.com schreiben.`,
+              ),
+            )
+        : reply.code(code).send({ error });
 
     if (!parsed.success) {
-      return reply.code(400).send({ error: "Bitte E-Mail und Nachricht angeben." });
+      return fail(400, "Bitte E-Mail und Nachricht angeben.");
     }
     const d = parsed.data;
 
@@ -107,7 +126,7 @@ export async function contactRoutes(app: FastifyInstance): Promise<void> {
 
     const ipHash = hashIp(request.ip);
     if (rateLimited(ipHash)) {
-      return reply.code(429).send({ error: "Zu viele Nachrichten. Bitte später erneut." });
+      return fail(429, "Zu viele Nachrichten. Bitte versuchen Sie es später noch einmal.");
     }
 
     const subject = "Fragio-Kontakt: neue Nachricht";
@@ -116,11 +135,16 @@ export async function contactRoutes(app: FastifyInstance): Promise<void> {
       `Name: ${d.name?.trim() || "(nicht angegeben)"}\n` +
       `E-Mail: ${d.email.trim()}\n\n` +
       `${d.message.trim()}\n`;
+    // Ohne Mailversand nie „angekommen“ melden: Die Anfrage wäre sonst unbemerkt verloren.
+    if (!mailConfigured()) {
+      request.log.error("Kontaktformular: E-Mail-Versand ist nicht konfiguriert.");
+      return fail(502, "Nachricht konnte nicht zugestellt werden.");
+    }
     try {
-      await sendOperatorEmail(subject, body);
+      await sendOperatorEmail(subject, body, d.email.trim());
     } catch (e) {
       request.log.error(e);
-      return reply.code(502).send({ error: "Nachricht konnte nicht zugestellt werden." });
+      return fail(502, "Nachricht konnte nicht zugestellt werden.");
     }
     return ok();
   });

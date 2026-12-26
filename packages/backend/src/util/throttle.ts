@@ -11,6 +11,8 @@
  * Multi-Prozess wäre ein geteilter Store nötig. Bewusst schlank gehalten.
  */
 
+import { expireHits } from "./expire-hits.js";
+
 export interface ThrottleLimits {
   perHour: number;
   perDay: number;
@@ -23,18 +25,7 @@ const DAY = 24 * HOUR;
 
 // key -> aufsteigend sortierte Zeitstempel der gezählten Treffer (nur < 24h alt).
 const hits = new Map<string, number[]>();
-let lastSweep = 0;
-
-/** Alte Einträge (> 24h) global aufräumen, damit die Map nicht unbegrenzt wächst. */
-function sweep(now: number): void {
-  if (now - lastSweep < HOUR) return;
-  lastSweep = now;
-  for (const [k, arr] of hits) {
-    const kept = arr.filter((t) => now - t < DAY);
-    if (kept.length) hits.set(k, kept);
-    else hits.delete(k);
-  }
-}
+expireHits(hits, DAY);
 
 export interface ThrottleResult {
   allowed: boolean;
@@ -53,7 +44,6 @@ export function checkVisitor(
   limits: ThrottleLimits = DEFAULT_VISITOR_LIMITS,
   now = Date.now(),
 ): ThrottleResult {
-  sweep(now);
   const arr = (hits.get(key) || []).filter((t) => now - t < DAY);
   const inHour = arr.filter((t) => now - t < HOUR).length;
   const inDay = arr.length;
@@ -76,7 +66,6 @@ export function checkVisitor(
 /** Nur für Tests: den In-Memory-Zustand zurücksetzen. */
 export function _resetThrottle(): void {
   hits.clear();
-  lastSweep = 0;
 }
 
 /**

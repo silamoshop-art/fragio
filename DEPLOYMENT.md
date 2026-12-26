@@ -32,7 +32,9 @@ docker compose up -d --build
 
 > **TLS:** In Produktion einen Reverse-Proxy (Caddy/nginx/Traefik) mit HTTPS
 > davorschalten. Das Widget lädt sonst nicht auf `https://`-Kundenseiten
-> (Mixed-Content). Das Backend läuft mit `trustProxy` für korrekte Client-IPs.
+> (Mixed-Content). Echte Besucher-IPs liest das Backend nur
+> von vertrauenswürdigen Proxys: Loopback immer, das Docker-Gateway über `TRUSTED_PROXIES`
+> (in docker-compose.yml gesetzt). Ohne das teilen sich alle Besucher ein Anfrage-Limit.
 
 ## Dashboard bauen (für /admin)
 
@@ -106,11 +108,17 @@ automatisch ein Let's-Encrypt-Zertifikat). `/etc/caddy/Caddyfile`:
 
 ```
 bot.deine-domain.at {
+    @seiten not path /api/*
+    encode @seiten zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
     reverse_proxy 127.0.0.1:3000
 }
 ```
 
-Dann `systemctl reload caddy`. Danach ist alles unter `https://bot.deine-domain.at/`
+`encode` komprimiert HTML, CSS und JavaScript (rund zwei Drittel weniger Datenmenge);
+die Antworten unter `/api/` (Chat-Stream) sind bewusst
+ausgenommen. `Strict-Transport-Security` lässt Browser die Seite ein Jahr lang nur noch
+über HTTPS öffnen. Dann `systemctl reload caddy`. Danach ist alles unter `https://bot.deine-domain.at/`
 erreichbar; im Widget-Snippet diese HTTPS-URL verwenden. (nginx-Alternative: server-Block
 mit `proxy_pass http://127.0.0.1:3000;` + certbot für das Zertifikat.)
 
@@ -152,6 +160,41 @@ Content-Security-Policy:
 Ohne CSP (die große Mehrheit kleiner Firmenseiten) lädt das Widget ohne weitere
 Einstellungen. Style-Isolation via Shadow DOM ist verifiziert (Host-CSS schlägt nicht
 durch, Widget-CSS nicht hinaus).
+
+## Neue Version veröffentlichen
+
+1. **Stand merken und sichern** (am Server, im Projektordner):
+
+   ```bash
+   git rev-parse --short HEAD                            # für den Rückweg notieren
+   npm --workspace @sitebot/backend run backup:now       # Datenbank nach data/backups/
+   ```
+
+   Bei Docker liegt die Datenbank im Container, dort
+   `docker compose exec backend npm --workspace @sitebot/backend run backup:now` verwenden.
+
+2. **Aktualisieren:** `git pull`, danach je nach Betriebsart
+
+   ```bash
+   docker compose up -d --build                          # Docker
+   npm --workspace @sitebot/backend run build && pm2 restart sitebot-backend   # pm2
+   ```
+
+   Bei pm2 läuft ohne den Build weiter der alte Stand, weil `dist/` gestartet wird.
+
+3. **Kurz prüfen:** `/health` meldet `ok`. Startseite am Handy öffnen, eine Website testen,
+   eine Frage im Chatfenster stellen, eine Nachricht über das Kontaktformular senden und
+   nachsehen, ob sie ankommt. Im Admin anmelden und beim Bot „Neu crawlen“ wählen, sonst
+   antwortet das Chatfenster bis zum nächsten automatischen Einlesen (Sonntag, 3 Uhr) aus
+   den alten Texten.
+
+4. **Zurück, falls etwas nicht stimmt:** `git checkout <notierter Stand>` und Schritt 2 ohne
+   `git pull` wiederholen. Ob das Datenbankschema gleich geblieben ist, zeigt
+   `git diff <notierter Stand> HEAD -- packages/backend/src/db/schema.sql` (vorher ausführen;
+   keine Ausgabe heißt unverändert).
+
+CSS und JavaScript dürfen Browser zehn Minuten zwischenspeichern. So lange können
+wiederkehrende Besucher noch die alte Gestaltung sehen.
 
 ## Backups
 

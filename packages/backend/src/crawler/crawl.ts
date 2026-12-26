@@ -65,6 +65,14 @@ export interface CrawlOptions {
    * zugelassen, wenn sie öffentlich ist und auf Port 80/443 geht (SSRF-Schutz).
    */
   publicOnly?: boolean;
+  /** So viele Seiten gleichzeitig laden (Standard 1). Die Startseite lädt immer allein. */
+  concurrency?: number;
+  /** Bilder, Videos und Schriften nicht laden: gelesen wird ohnehin nur Text. */
+  textOnly?: boolean;
+  /** Nach dieser Zeit keine weiteren Seiten mehr beginnen; das Gelesene wird verwendet. */
+  maxDurationMs?: number;
+  /** Abbruch, z. B. wenn der Besucher die Seite geschlossen hat. */
+  signal?: AbortSignal;
 }
 
 export interface CrawlProgress {
@@ -83,6 +91,8 @@ export interface CrawlResult {
   pages: CrawledPage[];
   /** Same-site .pdf-Links (dedupliziert, auf MAX_PDFS begrenzt), für die PDF-Indexierung. */
   pdfUrls: string[];
+  /** True, wenn die Zeitgrenze erreicht wurde und noch Seiten offen waren. */
+  truncated: boolean;
 }
 
 // Tracking-/Social-Redirect-Parameter: Solche URLs sind KEINE echten Inhaltsseiten,
@@ -206,13 +216,22 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
   let lowQueued = 0; // gedeckelte Anzahl Kalender-/Buchungsseiten (LOW_PATH)
   let contactQueued = 0; // gedeckelte Anzahl vorgezogener Kontaktseiten (CONTACT_PATH)
 
+  const concurrency = Math.max(1, opts.concurrency ?? 1);
+  const stopAt = opts.maxDurationMs ? Date.now() + opts.maxDurationMs : Infinity;
+  let truncated = false;
+
   let browser: Browser | null = null;
+  const onAbort = () => void browser?.close().catch(() => {});
+  opts.signal?.addEventListener("abort", onAbort, { once: true });
   try {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ userAgent: CRAWLER_UA });
     if (opts.publicOnly) {
       await context.route("**/*", async (route) => {
         try {
+          if (opts.textOnly && /^(image|media|font)$/.test(route.request().resourceType())) {
+            return await route.abort("blockedbyclient");
+          }
           const u = new URL(route.request().url());
           if (
             (u.protocol === "http:" || u.protocol === "https:") &&
@@ -227,25 +246,24 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
       });
     }
 
-    while (queue.length && results.length < maxPages) {
-      const { url, depth } = queue.shift()!;
-
-      if (robots.isAllowed(url, CRAWLER_UA) === false) continue;
-
-      opts.onProgress?.({ fetched: results.length, queued: queue.length, currentUrl: url });
-
-      const page = await context.newPage();
+    /** Eine Seite laden. null = überspringen (Fehler, 404, Fehlerseite). */
+    const visit = async (
+      url: string,
+      isStart: boolean,
+    ): Promise<{ html: string; hrefs: string[] } | null> => {
+      const page = await context.newPage().catch(() => null);
+      if (!page) return null;
       try {
         const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
         // HTTP-Fehler (404/410/5xx …) -> Seite NICHT indexieren, Links nicht folgen.
         if (response && response.status() >= 400) {
           console.warn(`  ⚠️  ${url} übersprungen (HTTP ${response.status()}).`);
-          continue;
+          return null;
         }
         // Beim allerersten (Start-)Seitenaufruf den maßgeblichen Host aus der FINALEN
         // URL nach Weiterleitungen übernehmen (z. B. apex → www) — sonst würden die
         // internen Links danach fälschlich als "fremde Domain" verworfen.
-        if (results.length === 0 && response) {
+        if (isStart && response) {
           try {
             originHost = siteHost(new URL(response.url()).hostname);
           } catch {
@@ -258,19 +276,53 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
         const title = await page.title().catch(() => "");
         if (title && NOT_FOUND_TITLE.test(title)) {
           console.warn(`  ⚠️  ${url} übersprungen (Fehlerseite: "${title.slice(0, 60)}").`);
-          continue;
+          return null;
         }
         const html = await page.content();
+        // Vom Browser AUFGELÖSTE URLs (a.href) statt roher Attribute — so werden
+        // <base>-Tag, relative Pfade und Trailing-Slashes exakt so behandelt, wie
+        // der Browser navigieren würde (realer Fall schein-welt.at: <base> + /x/).
+        const hrefs = await page.$$eval("a[href]", (as) =>
+          as.map((a) => (a as HTMLAnchorElement).href || ""),
+        );
+        return { html, hrefs };
+      } catch (err) {
+        // Einzelne Seite fehlgeschlagen -> überspringen, Crawl fortsetzen.
+        if (!opts.signal?.aborted) console.warn(`  ⚠️  ${url} übersprungen: ${(err as Error).message}`);
+        return null;
+      } finally {
+        await page.close().catch(() => {});
+      }
+    };
+
+    while (queue.length && results.length < maxPages) {
+      if (opts.signal?.aborted) throw new Error("Crawl abgebrochen.");
+      if (Date.now() > stopAt) {
+        truncated = true;
+        break;
+      }
+      // Solange keine Seite gelesen ist, einzeln laden: Erst die Startseite legt
+      // den maßgeblichen Host fest.
+      const size = results.length === 0 ? 1 : Math.min(concurrency, maxPages - results.length);
+      const batch: { url: string; depth: number }[] = [];
+      while (batch.length < size && queue.length) {
+        const item = queue.shift()!;
+        if (robots.isAllowed(item.url, CRAWLER_UA) === false) continue;
+        batch.push(item);
+        opts.onProgress?.({ fetched: results.length, queued: queue.length, currentUrl: item.url });
+      }
+      const isStart = results.length === 0;
+      const visits = await Promise.all(batch.map((item) => visit(item.url, isStart)));
+
+      for (let i = 0; i < batch.length; i++) {
+        const visited = visits[i];
+        if (!visited) continue;
+        const { url, depth } = batch[i];
+        const { html, hrefs } = visited;
         results.push({ url, html, depth });
 
         // Links einsammeln (nur wenn noch Tiefe/Budget übrig).
         if (depth < maxDepth && results.length < maxPages) {
-          // Vom Browser AUFGELÖSTE URLs (a.href) statt roher Attribute — so werden
-          // <base>-Tag, relative Pfade und Trailing-Slashes exakt so behandelt, wie
-          // der Browser navigieren würde (realer Fall schein-welt.at: <base> + /x/).
-          const hrefs = await page.$$eval("a[href]", (as) =>
-            as.map((a) => (a as HTMLAnchorElement).href || ""),
-          );
           // Vier Prioritäten: Preislisten (TOP) > Inhalts-/Angebotsseiten (KEY_PATH)
           // > Normal > Kalender-/Buchungsseiten (LOW, gedeckelt, zuletzt).
           const pricePriority: { url: string; depth: number }[] = [];
@@ -330,16 +382,13 @@ export async function crawl(startUrl: string, opts: CrawlOptions = {}): Promise<
           queue.push(...normal);
           queue.push(...low);
         }
-      } catch (err) {
-        // Einzelne Seite fehlgeschlagen -> überspringen, Crawl fortsetzen.
-        console.warn(`  ⚠️  ${url} übersprungen: ${(err as Error).message}`);
-      } finally {
-        await page.close().catch(() => {});
       }
     }
+    if (opts.signal?.aborted) throw new Error("Crawl abgebrochen.");
   } finally {
+    opts.signal?.removeEventListener("abort", onAbort);
     await browser?.close().catch(() => {});
   }
 
-  return { pages: results, pdfUrls: [...pdfUrls] };
+  return { pages: results, pdfUrls: [...pdfUrls], truncated };
 }

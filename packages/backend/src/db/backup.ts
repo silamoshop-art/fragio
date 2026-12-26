@@ -8,7 +8,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getDb } from "./index.js";
+import { DatabaseSync } from "node:sqlite";
+import * as sqliteVec from "sqlite-vec";
 import { config } from "../config.js";
+import { DEMO_TENANT_EMAIL } from "./repo.js";
 
 export function backupDir(): string {
   return path.join(path.dirname(config.DATABASE_PATH), "backups");
@@ -34,9 +37,41 @@ export function runBackupOnce(now = new Date()): { file: string; bytes: number }
   const escaped = file.replace(/\\/g, "/").replace(/'/g, "''");
   getDb().exec(`VACUUM INTO '${escaped}'`);
 
+  // Demo-Daten sind nach höchstens 24 h gelöscht. Das muss auch für Backups gelten.
+  try {
+    stripDemoData(file);
+  } catch (err) {
+    console.error("Backup: Demo-Daten konnten nicht entfernt werden:", err);
+  }
+
   const bytes = fs.statSync(file).size;
   pruneOldBackups(now);
   return { file, bytes };
+}
+
+/** Entfernt alle Bots des Demo-Tenants aus der Backup-Datei (nie aus der laufenden DB). */
+export function stripDemoData(file: string): number {
+  const db = new DatabaseSync(file, { allowExtension: true });
+  try {
+    db.exec("PRAGMA foreign_keys = ON");
+    db.enableLoadExtension(true);
+    db.loadExtension(sqliteVec.getLoadablePath());
+    db.enableLoadExtension(false);
+    const ids = db
+      .prepare("SELECT b.id FROM bots b JOIN tenants t ON t.id = b.tenant_id WHERE t.email = ?")
+      .all(DEMO_TENANT_EMAIL) as unknown as { id: string }[];
+    if (!ids.length) return 0;
+    const vec = db.prepare("DELETE FROM vec_chunks WHERE bot_id = ?"); // ohne FK-Cascade
+    const bot = db.prepare("DELETE FROM bots WHERE id = ?");
+    for (const { id } of ids) {
+      vec.run(id);
+      bot.run(id);
+    }
+    db.exec("VACUUM"); // gelöschte Inhalte auch physisch aus der Datei entfernen
+    return ids.length;
+  } finally {
+    db.close();
+  }
 }
 
 /** Backups älter als BACKUP_KEEP_DAYS löschen. */

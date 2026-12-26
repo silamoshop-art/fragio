@@ -59,7 +59,6 @@
     <div class="grid">
       <div class="contact-form">
         <form id="contact-form" method="post" action="/api/contact">
-          <input type="hidden" name="fillMs" value="" />
           <!-- Honeypot: für Menschen unsichtbar; wird es ausgefüllt, verwerfen wir still. -->
           <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;height:0;overflow:hidden">
             <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
@@ -80,7 +79,7 @@
           <button type="submit" class="btn btn-primary">Nachricht senden</button>
           <p class="form-hint" data-i18n-en='Your details are used only to answer your message and are then deleted, at the latest after 6 months. More in the <a href="/datenschutz.html">privacy policy</a>.'>Ihre Angaben werden nur zur Beantwortung Ihrer Nachricht verwendet und danach gelöscht, spätestens nach 6 Monaten. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
         </form>
-        <p id="contact-ok" hidden role="status" class="notice notice-ok">Danke, Ihre Nachricht ist angekommen. Ich melde mich in Kürze.</p>
+        <p id="contact-ok" hidden role="status" tabindex="-1" class="notice notice-ok">Danke, Ihre Nachricht ist angekommen. Ich melde mich in Kürze.</p>
       </div>
       <aside class="contact-side">
         <div><h2>Lieber per E-Mail?</h2><p><a href="mailto:peter.fragio@gmail.com">peter.fragio@gmail.com</a></p></div>
@@ -124,42 +123,25 @@
 <script src="/i18n.js" defer></script>
 <script src="/site.js" defer></script>
 <script>
-  // Review 2026-11-22 (F-020/QUA-K-2/P-107): Zeitprüfung auf Client-DELTA
-  // umgestellt. Vorher verglich der Server seinen Date.now() mit dem Client-ts;
-  // ging die Client-Uhr vor, wurden legitime Nachrichten still verworfen und
-  // der Nutzer sah trotzdem „Danke". Jetzt misst der Client die ms seit dem
-  // Formular-Load mit performance.now() (monotone Uhr) und sendet nur das
-  // Delta — keine Abhängigkeit von Client-/Serverzeit-Abgleich.
-  (function () {
-    // Aufruf über „Einsatz besprechen“: Nachricht mit einem Anfang vorbelegen.
-    var msg = document.getElementById("cf-msg");
-    if (location.hash === "#einsatz" && msg && !msg.value) {
-      msg.value = document.documentElement.lang === "en"
-        ? "I would like to use Fragio on my website.\n\nWebsite: " : "Ich möchte Fragio auf meiner Website einsetzen.\n\nWebsite: ";
+  document.addEventListener("DOMContentLoaded", function () {
+    var F = window.Fragio, f = document.getElementById("contact-form"), msg = document.getElementById("cf-msg");
+    // Aufruf über „Einsatz besprechen“: Nachricht mit einem Anfang vorbelegen. Aus der
+    // Demo kommt die getestete Adresse mit (nur hinter dem „#“, also nicht im Protokoll).
+    var hash = location.hash.slice(1).split("&");
+    if (hash[0] === "einsatz") {
+      var site = F.checkUrl(new URLSearchParams(hash.slice(1).join("&")).get("website")), filled = "";
+      var prefill = function () {
+        if (msg.value !== filled) return; // schon selbst geschrieben
+        msg.value = filled = (F.isEn() ? "I would like to use Fragio on my website.\n\nWebsite: " : "Ich möchte Fragio auf meiner Website einsetzen.\n\nWebsite: ") + (site.ok ? site.host + "\n" : "");
+      };
+      prefill();
+      document.addEventListener("fragio:lang", prefill);
     }
-    var f = document.getElementById("contact-form");
-    if (!f) return;
-    var loadedAt = (typeof performance !== "undefined" && performance.now)
-      ? performance.now() : Date.now();
-    var fillMsEl = f.querySelector('input[name="fillMs"]');
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var now = (typeof performance !== "undefined" && performance.now)
-        ? performance.now() : Date.now();
-      if (fillMsEl) fillMsEl.value = String(Math.max(0, Math.round(now - loadedAt)));
-      var ok = document.getElementById("contact-ok");
-      var err = document.getElementById("contact-err");
-      ok.hidden = true; err.hidden = true;
-      var btn = f.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: f.name.value, email: f.email.value, message: f.message.value,
-          website: f.website.value, fillMs: f.fillMs.value }) })
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function () { f.reset(); f.style.display = "none"; ok.hidden = false; })
-        .catch(function () { btn.disabled = false; err.hidden = false; });
+    F.contactForm(f, document.getElementById("contact-err"), function () {
+      f.style.display = "none";
+      var ok = document.getElementById("contact-ok"); ok.hidden = false; ok.focus();
     });
-  })();
+  });
 </script>
 </body>
 </html>

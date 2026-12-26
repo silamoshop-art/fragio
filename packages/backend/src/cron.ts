@@ -20,9 +20,9 @@ import {
   setCrawlResult,
   getBot,
   listPayingBots,
+  DEMO_TENANT_EMAIL,
 } from "./db/repo.js";
 import { crawlAndIndex } from "./crawler/index.js";
-import { DEMO_TENANT_EMAIL } from "./routes/demo.js";
 import { generateInvoiceForBot } from "./billing/invoice.js";
 import { runBackupOnce } from "./db/backup.js";
 import { deleteExpiredChatLogs } from "./db/repo.js";
@@ -31,12 +31,13 @@ const DAY = 24 * 60 * 60 * 1000;
 const TRIAL_DELETE_DAYS = 30;
 // Self-Service-Demos höchstens 24 h vorhalten; aufgebrauchte/abgelaufene früher
 // (siehe listPurgeableSystemBotIds) — nichts Fremdes bleibt dauerhaft am Server.
-const DEMO_DELETE_MS = 24 * 60 * 60 * 1000;
+// Der Cleanup läuft stündlich: Mit 23 h als Grenze ist nach spätestens 24 h alles weg.
+const DEMO_DELETE_MS = 23 * 60 * 60 * 1000;
 
 export function runCleanupOnce(): { trials: number; demos: number } {
   const staleTrials = listStaleTrialBotIds(TRIAL_DELETE_DAYS * DAY);
   for (const id of staleTrials) deleteBot(id);
-  // Demo-Bots: älter als 24 h ODER Trial abgelaufen/aufgebraucht -> endgültig löschen.
+  // Demo-Bots: älter als 23 h ODER Trial abgelaufen/aufgebraucht -> endgültig löschen.
   const staleDemos = listPurgeableSystemBotIds(DEMO_TENANT_EMAIL, DEMO_DELETE_MS);
   for (const id of staleDemos) deleteBot(id);
 

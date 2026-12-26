@@ -19,11 +19,15 @@ import { z } from "zod";
 import { config } from "../config.js";
 import { isFragioOrigin } from "../util/origin.js";
 import { checkPublicHttpUrl, hostIsPublic, isAllowedPort } from "../util/url-guard.js";
-import { getOrCreateSystemTenant, createBot, deleteBot, setCrawlResult } from "../db/repo.js";
+import {
+  DEMO_TENANT_EMAIL,
+  getOrCreateSystemTenant,
+  createBot,
+  deleteBot,
+  setCrawlResult,
+} from "../db/repo.js";
 import { crawlAndIndex } from "../crawler/index.js";
-
-/** Geteilte Kennung des Demo-/System-Tenants — identisch mit dem Cleanup in cron.ts. */
-export const DEMO_TENANT_EMAIL = "demo@sitebot.local";
+import { expireHits } from "../util/expire-hits.js";
 
 /** Deckt eine komplette kleine/mittlere Firmenwebsite ab, sodass die Demo auch
  *  Produkt-/Modell-/Leistungsseiten einliest (nicht nur Kontakt/Kleinanzeigen).
@@ -34,6 +38,10 @@ export const DEMO_TENANT_EMAIL = "demo@sitebot.local";
 const DEMO_MAX_PAGES = 50;
 /** Höchstens so viele verlinkte PDFs (z. B. Preislisten) für die Vorschau lesen. */
 const DEMO_MAX_PDFS = 3;
+/** So viele Seiten einer Website gleichzeitig laden (verkürzt die Wartezeit im Test). */
+const DEMO_CONCURRENCY = 3;
+/** Danach keine neuen Seiten mehr beginnen: lieber mit Teilstand testen als lange warten. */
+const DEMO_MAX_CRAWL_MS = 75_000;
 /** Test-Kontingent: harte Obergrenze pro Demo-Bot. */
 const DEMO_REQUEST_CAP = 20;
 /** Lebensdauer: 1 Tag; der Cleanup-Cron löscht Demo-Bots endgültig. */
@@ -47,6 +55,7 @@ const MAX_CONCURRENT_CRAWLS = 2;
 
 // In-memory Zustand (bewusst nicht in der DB: nur Missbrauchsschutz, Reset bei Neustart ok).
 const ipHits = new Map<string, number[]>();
+expireHits(ipHits, IP_WINDOW_MS);
 let activeCrawls = 0;
 
 function ipThrottled(ip: string): boolean {
@@ -58,12 +67,6 @@ function ipThrottled(ip: string): boolean {
   }
   hits.push(now);
   ipHits.set(ip, hits);
-  // Gelegentliches Aufräumen, damit die Map nicht unbegrenzt wächst.
-  if (ipHits.size > 5000) {
-    for (const [k, v] of ipHits) {
-      if (v.every((t) => now - t >= IP_WINDOW_MS)) ipHits.delete(k);
-    }
-  }
   return false;
 }
 
@@ -125,19 +128,23 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    if (dailyCrawlsExceeded()) {
-      return reply.code(503).send({
-        error: "Die Demo hat heute ihr Tageslimit erreicht. Bitte morgen erneut versuchen.",
+    // Reihenfolge: Abgewiesene Anfragen verbrauchen kein Kontingent. Sonst zählte ein
+    // Besucher, der nur auf einen freien Platz wartet, gegen seine eigenen Tests, und
+    // ein einzelner gedrosselter Anschluss könnte das Tageslimit für alle aufbrauchen.
+    if (activeCrawls >= MAX_CONCURRENT_CRAWLS) {
+      return reply.code(503).header("Retry-After", "15").send({
+        error: "Gerade laufen mehrere Tests gleichzeitig. Bitte versuchen Sie es in einer Minute noch einmal.",
+        code: "busy",
       });
     }
     if (ipThrottled(request.ip)) {
       return reply.code(429).send({
-        error: "Zu viele Test-Crawls von dieser Verbindung. Bitte später erneut versuchen.",
+        error: "Von diesem Anschluss wurden gerade mehrere Websites getestet. Bitte versuchen Sie es in einer Stunde noch einmal.",
       });
     }
-    if (activeCrawls >= MAX_CONCURRENT_CRAWLS) {
+    if (dailyCrawlsExceeded()) {
       return reply.code(503).send({
-        error: "Gerade sind viele Vorschauen aktiv. Bitte in einer Minute erneut versuchen.",
+        error: "Für heute sind alle Tests vergeben. Bitte versuchen Sie es morgen noch einmal.",
       });
     }
 
@@ -151,6 +158,7 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
       "X-Accel-Buffering": "no",
     });
     const send = (event: string, data: unknown) => {
+      if (res.writableEnded || res.destroyed) return;
       res.write(`event: ${event}\n`);
       res.write(`data: ${JSON.stringify(data)}\n\n`);
     };
@@ -170,6 +178,9 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
 
     activeCrawls++;
     let done = false;
+    // Schließt der Besucher die Seite, sofort abbrechen: Der Platz wird für andere frei.
+    const gone = new AbortController();
+    res.on("close", () => gone.abort());
     try {
       const result = await crawlAndIndex(
         bot,
@@ -182,13 +193,21 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
             send("phase", { phase: "indexing", url: p.currentUrl });
           }
         },
-        { maxPdfs: DEMO_MAX_PDFS, publicOnly: true },
+        {
+          maxPdfs: DEMO_MAX_PDFS,
+          publicOnly: true,
+          concurrency: DEMO_CONCURRENCY,
+          textOnly: true,
+          maxDurationMs: DEMO_MAX_CRAWL_MS,
+          signal: gone.signal,
+        },
       );
       setCrawlResult(bot.id, "ok", null);
       done = true;
       send("done", {
         botId: bot.id,
         pageCount: result.pages,
+        truncated: result.truncated,
         domain,
         remaining: DEMO_REQUEST_CAP,
       });
@@ -200,7 +219,7 @@ export async function demoRoutes(app: FastifyInstance): Promise<void> {
         /* ignore */
       }
       if (!done) {
-        request.log.warn({ err }, "Demo-Crawl fehlgeschlagen");
+        if (!gone.signal.aborted) request.log.warn({ err }, "Demo-Crawl fehlgeschlagen");
         send("error", {
           message:
             "Die Website konnte nicht gelesen werden. Möglicherweise ist sie nicht erreichbar, " +

@@ -1,6 +1,6 @@
 # Fragio – Designsystem und Website
 
-Stand: 24.12.2026. Gilt für `packages/landing/public`. Werte stehen in `site.css` unter `:root`; dort ändern, nicht in einzelnen Regeln.
+Stand: 26.12.2026. Gilt für `packages/landing/public`. Werte stehen in `site.css` unter `:root`; dort ändern, nicht in einzelnen Regeln.
 
 ## Gestaltungsrichtung
 
@@ -48,6 +48,8 @@ Startseitentitel 38–64 px, H1 34–52, H2 29–42, H3 20–23, Fließtext 16�
 - Buttons und Felder 50 px (kompakt 46), Radius 8 px; Fenster 12 px; Papier ohne Radius.
 - Symbole: ein Sprite, `icons.svg` (Lucide, ISC).
 - Übergänge 180 ms, nur CSS; `prefers-reduced-motion` wird beachtet.
+- Im Produktfenster behält die verdeckte Ansicht ab 600 px ihren Platz (`.views > [hidden]`), damit beim Umschalten nichts springt.
+- Unter 900 px stellt `site.css` die Abschnitte ab dem dritten während des Ladens zurück (`content-visibility`), `site.js` gibt sie danach frei. Firefox ist ausgenommen, bis es dort geprüft ist.
 - Logo: Geometrie unverändert. `logo-mark-108.png` ist nur eine verkleinerte Kopie für die Kopfzeile (15 KB).
 
 ## Dateien
@@ -60,31 +62,67 @@ Startseitentitel 38–64 px, H1 34–52, H2 29–42, H3 20–23, Fließtext 16�
 | `i18n.js` | Englisch. Geänderter deutscher Text → Schlüssel mitziehen |
 | `preise.config.js` | Preise, derzeit `veroeffentlicht: false` |
 
+## Tastatur und Chatfenster
+
+- Das geöffnete Handymenü setzt den Fokus auf den ersten Punkt. Tab über das Ende hinaus schließt es, Escape führt zurück zum Knopf.
+- Das Chatfenster (`packages/widget/public/widget.js`) füllt bis 480 px Breite den Bildschirm und hält dort den Fokus. Escape schließt es überall und bringt den Fokus zum Startknopf zurück.
+- Logo und Vorschläge des Chats laden erst beim Öffnen. Die gewählte Bot-Farbe wird für Text so weit abgedunkelt, dass er lesbar bleibt.
+- Vor der ersten Frage steht der Hinweis zur Verarbeitung. Gespeichert wird nur nach Zustimmung; „Speicherung ändern“ öffnet die Auswahl erneut.
+
+## Weg zur Anfrage
+
+Ziel sind qualifizierte Tests und Anfragen. Keine künstliche Verknappung, keine erfundenen Zahlen oder Referenzen.
+
+1. **Einstieg.** Der erste Satz sagt, was Fragio ist. Das Adressfeld steht auf der Startseite oben und unten sowie am Ende von Funktionen, Über Fragio und Ehrlichkeitstest.
+2. **Nutzen.** Der Aufwandsrechner arbeitet mit den Zahlen des Besuchers (Fragen × Minuten × 52 ÷ 60). Er nennt den Aufwand und verspricht keine Ersparnis. Es wird nichts übertragen.
+3. **Wartezeit.** Die erste Frage lässt sich schon während des Lesens stellen. Sind alle Plätze belegt (`code: "busy"`), wartet die Demo und startet selbst, höchstens 12 Versuche.
+4. **Erste Frage.** Die Vorschläge richten sich nach den gelesenen Seiten (`SUGGEST` in `demo.js`).
+5. **Nächster Schritt.** Nach der ersten beantworteten Frage erscheint „Einsatz anfragen“ mit vorbereiteter Nachricht. Scheitert der Test zweimal, gibt es den Weg zum Kontakt.
+6. **Versand.** `Fragio.contactForm` in `site.js` gilt für Kontaktseite und Demo. Es sendet frühestens nach 3,2 Sekunden, weil der Server schnellere Eingaben still verwirft.
+
+**Fragen im Chat.** Preis, Kauf und Einbau von Fragio klärt Peter Obermüller persönlich. Der Bot nennt dazu keinen Preis und verweist auf Kontaktseite oder E-Mail (feste Regel in `rag/prompt.ts`). Preise einer getesteten Website nennt er.
+
+**Quellen.** Als „Quelle“ steht unter einer Antwort nur, was sie selbst verlinkt. Ein Verweis auf die Kontaktseite zählt nur, wenn die Frage dorthin gehört. Sonst heißen die Einträge „Durchsuchte Seiten“ (`demo.js`, `widget.js`).
+
+Aussagen über das Verhalten des Sprachmodells immer als Absicht formulieren („ist darauf ausgelegt“), nicht als Garantie.
+
 Website und Wartungsplan im Produktfenster bleiben auch auf Englisch deutsch. Die Dokumente unter „Einsatzbereiche“ sind übersetzt.
 
-Backend, nur Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und gibt keine internen Fehlertexte mehr aus; `routes/chat.ts` meldet `noAnswer`; `server.ts` leitet `/preise.html` auf `/#preise` und setzt Cache-Zeiten (Schriften ein Jahr, CSS/JS/Bilder zehn Minuten, HTML immer geprüft). SSRF-Schutz, Limits und Zugriffsregeln sind unverändert. Keine neuen npm-Abhängigkeiten.
+Backend: Die Demo liest drei Seiten gleichzeitig, ohne Bilder und Schriften, und beginnt nach 75 Sekunden keine neuen Seiten mehr. Alle Sperren und Mengengrenzen gelten unverändert. Schließt der Besucher die Seite, bricht das Lesen ab. Backups enthalten keine Demo-Daten. Kontakt-E-Mails lassen sich direkt beantworten (Reply-To); ohne eingerichteten Versand meldet das Formular einen Fehler.
+
+Frühere Ergänzungen: `routes/demo.ts` meldet die Phase „aufbereiten“ und gibt keine internen Fehlertexte mehr aus; `routes/chat.ts` meldet `noAnswer`; `server.ts` leitet `/preise.html` auf `/#preise` und setzt Cache-Zeiten (Schriften ein Jahr, CSS/JS/Bilder zehn Minuten, HTML immer geprüft). SSRF-Schutz, Limits und Zugriffsregeln sind unverändert. Keine neuen npm-Abhängigkeiten.
 
 **Nach einem Update** können Besucher bis zu zehn Minuten altes CSS/JS sehen.
 
-## Geprüft am 24.12.2026 (lokal, Chromium)
+## Geprüft am 26.12.2026 (lokal, Chromium 151 und Edge 159)
 
-- Breiten von 320 bis 1920 px (12 Stufen) auf der Startseite: kein waagrechtes Scrollen.
-- 10 Seiten: eine H1, eigener Titel, eigene Beschreibung, Canonical, Feldbeschriftungen, Überschriftenfolge, Textkontrast nach AA (automatisch gerechnet, bei 1440 px auf Deutsch; Startseite samt allen Beispielzuständen auch bei 390 px), keine Konsolenfehler, keine Anfragen an fremde Server. 25 interne Links erreichbar.
-- Demo: 31 Prüfungen mit nachgebildeten Antworten (ungültige Adressen, Lesen, Antwort mit und ohne Quelle, Limits, Abbruch, Zeitüberschreitung, eingeschleustes HTML). Zusätzlich echte Durchläufe mit fragio.at und insgesamt 6 Fragen.
-- Menü, FAQ, Sprachumschaltung, Tastaturfokus, Weiterleitung, 404 und 410. Kontaktformular nur abgefangen, keine echte E-Mail.
-- Laden mobil, gedrosselt (1,6 Mbit/s, 150 ms, 4× CPU): Startseite LCP 1,8–2,1 s (zwei Läufe), CLS 0, 169 KB; Demo LCP 1,4–1,5 s, CLS 0, 166 KB. Laborwerte vom lokalen Server, kein Lighthouse. INP nicht gemessen.
-- Impressum, Datenschutz und KI & Daten: deutscher Text zeichengleich mit dem vorherigen Stand.
+- **Darstellung:** 10 Seiten sowie 404 und 410, 23 Breiten von 320 bis 2560 px, Deutsch und Englisch. Kein waagrechtes Scrollen, kein abgeschnittener Text, Textkontrast nach AA (gerechnet bei 320, 768 und 1440 px), keine Konsolenfehler. Größere Textabstände (WCAG 1.4.12) bei 390 px geprüft.
+- **Tastatur:** jede Seite bei 1440 und 390 px durchgetabbt, Fokus immer sichtbar und im Bild. Menü bis 320 × 256 px, das entspricht 400 % Zoom. Chatfenster bei fünf Breiten.
+- **SEO:** je eine H1, eigener Titel und Beschreibung, Canonical, Vorschaubild, Überschriftenfolge, FAQ-Daten gleich dem sichtbaren Text, Sitemap. 27 interne Links erreichbar.
+- **Demo und Anfrage mit nachgebildeten Antworten:** 31 und 39 Prüfungen, dazu acht Fälle der Quellenanzeige in Demo und Chatfenster.
+- **Echte KI (Claude Haiku 4.5):** Demo mit fragio.at und 8 Fragen, Chatfenster der gebauten Fassung mit 6 Fragen. Preis- und Kauffragen auf Deutsch, Englisch und Französisch sowie an einer erfundenen Fahrschule mit Preisliste.
+- **E-Mail:** eine echte Testnachricht über das Kontaktformular, vom Mailserver angenommen. Gilt für den Zugang in der lokalen `.env`; am Server nach der Veröffentlichung wiederholen.
+- **Für Screenreader:** Zugänglichkeitsbaum aller Seiten, der Demo und des Chatfensters aus Chromium. Alle Bedienelemente und Bilder haben Namen oder sind als Schmuck gekennzeichnet. Ersetzt keinen Test mit einem echten Screenreader.
+- **Reaktion auf Eingaben** am simulierten Handy mit 4× langsamerem Prozessor: höchstens 152 ms (Ziel INP unter 200 ms).
+- **Gesamtdurchlauf** gegen die gebaute Fassung im Produktionsmodus mit Wegwerf-Datenbank, Ersatz-KI und ohne E-Mail-Versand: 31 Prüfungen (Zustimmung, Speicherung, Widerruf, Quellen, Überlast, Verbindungsabbruch, ungültige Adressen, Mengengrenzen, Formular ohne JavaScript).
+- **Layoutsprünge** mit 1,5 s verspäteter Schrift: höchstens 0,047 (KI & Daten bei 1440 px), sonst unter 0,02.
+- **Laden der Startseite** am simulierten Handy (1,6 Mbit/s, 150 ms, 4× langsamerer Prozessor), zwei Reihen mit je 12 abwechselnden Läufen gegen den vorherigen Commit: LCP im Median 1,50 s statt 1,62 s und 1,52 s statt 1,64 s. Gemessen am 25.12., Laborwerte, kein Lighthouse.
+- **Backend:** Build, `test:quota`, `test:recrawl` und `test:trial` (mit Ersatz-KI) bestanden. `test:trial` endet unter Windows danach manchmal mit einer Node-Meldung (`UV_HANDLE_CLOSING`), auch mit dem vorherigen Commit.
+- Rechtsseiten: Text unverändert gegenüber dem vorherigen Commit.
 
-Nicht geprüft: Safari, Firefox, echte Geräte, Screenreader. Es wird keine vollständige WCAG-Konformität behauptet.
+`test:billing` nicht am Arbeitsrechner mit echten Rechnungen starten: Der Test schreibt PDF-Dateien nach `data/invoices`, auch mit eigener Test-Datenbank.
+
+Nicht geprüft: Safari, Firefox, echte Geräte, echte Screenreader, E-Mail-Versand am Server, Betrieb mit Docker. Es wird keine vollständige WCAG-Konformität behauptet.
 
 ## Offene Entscheidungen
 
-1. **Rechtstexte und Angebot.** Das Impressum beschreibt die Website als privat und ohne angebotene Leistungen. Die Startseite spricht jetzt von Preisen und dauerhaftem Einsatz. Vor der Veröffentlichung klären; die Rechtstexte wurden nicht verändert.
-2. **Preise.** Erst nach Bestätigung in `preise.config.js` eintragen und freischalten.
-3. **Einsatz auf fremden Websites.** Technisch gesperrt: `widget.js` und Server lassen nur fragio.at und localhost zu.
-4. **Logo-Fassungen.** `favicon.svg` und `logo.svg` sind etwas anders gezeichnet als `logo-mark.png`.
-5. **Messung.** Nicht eingebaut. Sinnvoll wären später reine Tageszähler ohne IP und Cookies (Demo gestartet, erste Antwort, Kontakt gesendet), nach Anpassung der Datenschutzerklärung.
-6. **Tonfall der Antworten.** Der Bot duzt teilweise und schreibt „Der Kontext“. Das liegt am System-Prompt.
+1. **Farbe des Chatfensters.** Der Bot auf fragio.at ist rot (`#ff2600`) eingestellt. Passend wäre `#1250DC`, Abstand 20/20 px. Das steht in der Produktionsdatenbank und lässt sich im Admin ändern.
+2. **Anfragen-Grenze.** 120 Anfragen pro Minute und IP-Adresse zählen auch CSS, Skripte und Bilder. Ein erster Besuch braucht 10 davon, ein Demo-Durchlauf von fragio.at 53. Ab etwa 13 neuen Besuchern pro Minute hinter einem gemeinsamen Anschluss fehlen Dateien. Empfehlung: statische Dateien ausnehmen, die Grenze für die API behalten.
+3. **Preise.** Erst nach Bestätigung in `preise.config.js` eintragen und freischalten.
+4. **Einsatz auf fremden Websites.** Technisch gesperrt: `widget.js` und Server lassen nur fragio.at und localhost zu.
+5. **Logo-Fassungen.** `favicon.svg` und `logo.svg` sind etwas anders gezeichnet als `logo-mark.png`.
+6. **Messung.** Nicht eingebaut. Sinnvoll wären später reine Tageszähler ohne IP und Cookies (Demo gestartet, erste Antwort, Kontakt gesendet).
+7. **„Fragio wird von Peter Obermüller entwickelt“.** Steht unter „Häufige Fragen“ und „Über Fragio“. Bitte bestätigen, dass es so stimmt.
 
 ## Lokal starten und veröffentlichen
 

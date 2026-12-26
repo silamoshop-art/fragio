@@ -24,6 +24,10 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: "3000"
+      # Caddy läuft auf dem Host und erreicht den Container über das Docker-Gateway.
+      # Nur damit zählt das Anfrage-Limit pro Besucher. Sicher, weil Port 3000 unten
+      # ausschließlich auf 127.0.0.1 veröffentlicht wird.
+      TRUSTED_PROXIES: "172.16.0.0/12"
       DATABASE_PATH: /app/data/sitebot.sqlite
       DEFAULT_ENGINE: anthropic
       # Review 2026-11-22 (F-013/QUA-K-1): auf e5-small vereinheitlicht — die

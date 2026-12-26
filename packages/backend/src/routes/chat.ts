@@ -78,11 +78,11 @@ const BodySchema = z.object({
 
 const DEFAULT_LIMIT_MESSAGE =
   "Das monatliche Anfrage-Limit dieses Chatbots wurde erreicht. " +
-  "Bitte kontaktiere das Unternehmen direkt.";
+  "Bitte kontaktieren Sie das Unternehmen direkt.";
 
 const THROTTLE_MESSAGE =
-  "Du hast in kurzer Zeit sehr viele Fragen gestellt. Bitte versuche es später " +
-  "noch einmal — oder kontaktiere das Unternehmen direkt.";
+  "Sie haben in kurzer Zeit sehr viele Fragen gestellt. Bitte versuchen Sie es später " +
+  "noch einmal oder kontaktieren Sie das Unternehmen direkt.";
 
 /** Ziel für Lead-/Kontingent-Benachrichtigungen: der Kunde (Bot-Inhaber), sonst der Betreiber. */
 function notifyOwner(bot: BotRow, subject: string, body: string): void {

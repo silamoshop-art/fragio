@@ -33,6 +33,7 @@ async function sendViaBrevo(
   subject: string,
   body: string,
   attachments: EmailAttachment[],
+  replyTo?: string,
 ): Promise<void> {
   const op = operatorConfig();
   const senderRaw = mc.from || mc.user || op.supportEmail;
@@ -43,6 +44,7 @@ async function sendViaBrevo(
     subject,
     textContent: body,
   };
+  if (replyTo) payload.replyTo = { email: replyTo };
   if (attachments.length) {
     payload.attachment = attachments.map((a) => ({
       name: a.filename,
@@ -106,6 +108,7 @@ export async function sendEmail(
   rawSubject: string,
   body: string,
   attachments: EmailAttachment[] = [],
+  replyTo?: string,
 ): Promise<void> {
   // Review 2026-11-22 (F-073/NEU-7/P-011): Mail-Header-Injection-Schutz.
   // CR/LF/Tabs im Betreff zentral entfernen — wirkt für SMTP und Brevo.
@@ -115,7 +118,7 @@ export async function sendEmail(
   const mc = getMailConfig();
   // Bevorzugt HTTPS-API (Brevo), falls ein Key hinterlegt ist — umgeht SMTP-Sperren.
   if (mc.apiKey) {
-    await sendViaBrevo(mc, to, subject, body, attachments);
+    await sendViaBrevo(mc, to, subject, body, attachments, replyTo);
     return;
   }
   const t = transport();
@@ -135,6 +138,7 @@ export async function sendEmail(
   await t.sendMail({
     from: fromAddress(),
     to,
+    replyTo,
     subject,
     text: body,
     attachments: attachments.map((a) => ({ filename: a.filename, path: a.path })),
@@ -143,8 +147,14 @@ export async function sendEmail(
 }
 
 /** Benachrichtigung an DICH (Betreiber) — an die im Admin gesetzte Empfängeradresse. */
-export async function sendOperatorEmail(subject: string, body: string): Promise<void> {
-  return sendEmail(getMailConfig().notifyEmail, subject, body);
+export async function sendOperatorEmail(subject: string, body: string, replyTo?: string): Promise<void> {
+  return sendEmail(getMailConfig().notifyEmail, subject, body, [], replyTo);
+}
+
+/** Kann überhaupt verschickt werden? Sonst landet eine E-Mail nur im Server-Log. */
+export function mailConfigured(): boolean {
+  const mc = getMailConfig();
+  return Boolean(mc.apiKey) || mc.enabled;
 }
 
 /** SMTP-Verbindung prüfen (für einen Health-/Test-Endpoint). Wirft bei Fehlern. */

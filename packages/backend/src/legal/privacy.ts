@@ -8,9 +8,9 @@
 
 /** Kurzer Hinweistext fürs Consent-Popup (AI-Act-Transparenz + zwei Verarbeitungsmodi). */
 export const CONSENT_NOTICE =
-  "Dies ist ein KI-Chatbot. Zur Beantwortung werden deine Nachrichten an einen " +
-  "KI-Dienstleister (Anthropic, USA) übermittelt — das ist für die Nutzung des Chats " +
-  "notwendig. Zusätzlich kannst du erlauben, dass wir den Gesprächsverlauf zur " +
+  "Dies ist ein KI-Chatbot. Zur Beantwortung werden Ihre Nachrichten an einen " +
+  "KI-Dienstleister (Anthropic, USA) übermittelt. Das ist für die Nutzung des Chats " +
+  "notwendig. Zusätzlich können Sie erlauben, dass wir den Gesprächsverlauf zur " +
   "Verbesserung und für Statistiken speichern. Details in der Datenschutzerklärung.";
 
 export function defaultPrivacyText(companyName: string, retentionDays = 90): string {

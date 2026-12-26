@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Funktionen: Website-Chatbot mit Quellenangabe und PDF – Fragio</title>
-<meta name="description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Erkennen von Informationslücken und klare Grenzen." />
+<meta name="description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Hinweise auf Lücken und klare Grenzen." />
 <meta name="robots" content="index,follow" />
 <link rel="canonical" href="https://fragio.at/funktionen.html" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Fragio" />
 <meta property="og:title" content="Funktionen: Website-Chatbot mit Quellenangabe und PDF – Fragio" />
-<meta property="og:description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Erkennen von Informationslücken und klare Grenzen." />
+<meta property="og:description" content="Was Fragio kann und was nicht: Antworten aus Website und PDF-Dokumenten, Quellenangabe, wöchentliche Aktualisierung, Hinweise auf Lücken und klare Grenzen." />
 <meta property="og:url" content="https://fragio.at/funktionen.html" />
 <meta property="og:locale" content="de_AT" />
 <meta property="og:image" content="https://fragio.at/og-image.png" />
@@ -54,7 +54,7 @@
 <div class="wrap">
     <div class="page-head">
       <h1>Was Fragio kann und was nicht.</h1>
-      <p class="lead">Fragio beantwortet Fragen ausschließlich aus den Inhalten einer Website. Mit Quelle, und mit einem offenen Hinweis, wenn etwas fehlt.</p>
+      <p class="lead">Fragio ist darauf ausgelegt, Fragen nur aus den Inhalten einer Website zu beantworten. Mit Quelle, und mit einem offenen Hinweis, wenn etwas fehlt.</p>
     </div>
     <div class="entries">
         <section><h2>Antworten aus Website-Inhalten</h2><p>Unterseiten und verlinkte PDF-Dokumente werden eingelesen und als Grundlage genutzt.</p></section>
@@ -62,7 +62,7 @@
         <section><h2>Hinweis bei fehlenden Angaben</h2><p>Steht etwas nicht auf der Website, ist Fragio darauf ausgelegt, das offen zu sagen, statt es zu erfinden.</p></section>
         <section><h2>Regelmäßige Aktualisierung</h2><p>Die Website wird einmal pro Woche neu eingelesen. Neue Inhalte kennt Fragio ab dem nächsten Lauf.</p></section>
         <section><h2>Lücken sichtbar machen</h2><p>Fragen, die nicht beantwortet werden konnten, lassen sich sammeln, sofern Besucher der Speicherung zustimmen. Sie zeigen, welche Inhalte auf der Website fehlen.</p></section>
-        <section><h2>Spracheingabe</h2><p>Fragen können im Chatfenster auch eingesprochen werden, wenn der Browser das unterstützt.</p></section>
+        <section><h2>Spracheingabe</h2><p>Fragen können im Chatfenster auch eingesprochen werden, wenn der Browser das unterstützt und die Website das Mikrofon freigibt.</p></section>
         <section><h2>Bewertung und Korrektur</h2><p>Besucher können Antworten mit Daumen hoch oder runter bewerten. Für wichtige Fragen lassen sich feste Antworten hinterlegen.</p></section>
     </div>
   </div>
@@ -90,7 +90,7 @@
       <ol class="steps four">
         <li><span class="n" aria-hidden="true">1</span><h3>Einlesen</h3><p>Die öffentlichen Seiten werden gelesen und in Textabschnitte zerlegt.</p></li>
         <li><span class="n" aria-hidden="true">2</span><h3>Suchen</h3><p>Zu einer Frage werden die passenden Abschnitte gesucht.</p></li>
-        <li><span class="n" aria-hidden="true">3</span><h3>Formulieren</h3><p>Ein Sprachmodell formuliert die Antwort nur aus diesen Abschnitten und nennt die Quelle.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Formulieren</h3><p>Ein Sprachmodell formuliert aus diesen Abschnitten die Antwort und nennt die Quelle.</p></li>
         <li><span class="n" aria-hidden="true">4</span><h3>Offen bleiben</h3><p>Ohne passenden Abschnitt gibt es einen Hinweis statt einer Antwort.</p></li>
       </ol>
       <a class="text-link" href="/ki-transparenz.html" style="margin-top:32px"><span>Mehr über KI und Datenverarbeitung</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
@@ -100,7 +100,15 @@
   <section class="section closing">
     <div class="wrap grid">
       <div class="closing-text"><h2>Probieren Sie es mit Ihrer Website.</h2><p class="lead">Fragen Sie auch etwas, das dort nicht steht. Dann sehen Sie, wie Fragio damit umgeht.</p></div>
-      <div class="closing-action btn-row"><a class="btn btn-primary" href="/testen.html">Website kostenlos testen</a></div>
+      <form class="url-form closing-action" action="/testen.html" method="get" novalidate data-url-form>
+        <label for="end-url">Adresse Ihrer Website</label>
+        <div class="url-row">
+          <input class="input" id="end-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.ihre-website.de" />
+          <button type="submit" class="btn btn-primary">Website kostenlos testen</button>
+        </div>
+        <p class="field-error" hidden role="alert"></p>
+        <p class="form-hint" data-i18n-en='No registration required. Please only test websites you are allowed to use. <a href="/datenschutz.html#demo">What happens to the data</a>'>Keine Registrierung erforderlich. Bitte nur Websites testen, die Sie verwenden dürfen. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
+      </form>
     </div>
   </section>
 </main>

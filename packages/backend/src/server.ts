@@ -30,14 +30,33 @@ import { startCron } from "./cron.js";
 // Webhooks und der Demo-Endpunkt (Einlesen beliebiger fremder URLs) sind
 // entfernt und werden nicht mehr registriert.
 
+/** Sicherheits-Header aller öffentlichen Seiten, auch der Fehlerseiten 404 und 410. */
+const PAGE_SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy":
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline'; " +
+    "style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data:; " +
+    "font-src 'self'; " +
+    "connect-src 'self'; " +
+    "form-action 'self'; " +
+    "base-uri 'none'; " +
+    "object-src 'none'; " +
+    "frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+};
+
 export async function buildServer() {
   const app = Fastify({
     // Review 2026-11-22 (F-027/NEU-2): trustProxy nur dem lokalen Reverse-Proxy
     // (Caddy auf dem Host, erreicht uns via Docker-Loopback). Vorher `true` →
     // jeder Client konnte via X-Forwarded-For seine IP fälschen und die
     // Pro-IP-Rate-Limits aufheben. Bei zusätzlichem Proxy im Docker-Netz muss
-    // dessen CIDR hier ergänzt werden (siehe RUNBOOK.md).
-    trustProxy: ["127.0.0.1", "::1"],
+    // dessen CIDR über TRUSTED_PROXIES ergänzt werden (docker-compose.yml setzt es).
+    trustProxy: ["127.0.0.1", "::1", ...config.TRUSTED_PROXIES.split(",").map((s) => s.trim()).filter(Boolean)],
     logger: {
       level: config.isProd ? "info" : "debug",
       transport: config.isProd
@@ -126,7 +145,7 @@ export async function buildServer() {
     app.get(p, (_req, reply) => {
       try {
         const html = fs.readFileSync(gonePage, "utf8");
-        return reply.code(410).header("Content-Type", "text/html; charset=utf-8").header("X-Robots-Tag", "noindex").send(html);
+        return reply.code(410).headers(PAGE_SECURITY_HEADERS).header("Content-Type", "text/html; charset=utf-8").header("X-Robots-Tag", "noindex").send(html);
       } catch {
         return reply.code(410).send("Gone");
       }
@@ -150,24 +169,13 @@ export async function buildServer() {
     },
   });
 
-  // Landing-/Onboarding-Seite unter "/". Mit Sicherheits-Headern gehärtet:
+  // Landing-/Onboarding-Seite unter "/". Mit PAGE_SECURITY_HEADERS gehärtet:
   //  - CSP: alles nur von der eigenen Herkunft; Netzwerk-Calls (Demo/Chat) nur
   //    same-origin (connect-src 'self'); Einbetten in fremde Frames verboten.
   //    'unsafe-inline' ist nötig, weil die statischen Seiten Inline-Styles/-Script
   //    nutzen — es werden aber KEINE server-seitig eingefügten Inhalte gerendert,
   //    daher kein Injection-Vektor.
   //  - Kein Sniffing, kein Clickjacking, sparsame Referrer, keine Sensor-APIs.
-  const landingCsp =
-    "default-src 'self'; " +
-    "script-src 'self' 'unsafe-inline'; " +
-    "style-src 'self' 'unsafe-inline'; " +
-    "img-src 'self' data:; " +
-    "font-src 'self'; " +
-    "connect-src 'self'; " +
-    "form-action 'self'; " +
-    "base-uri 'none'; " +
-    "object-src 'none'; " +
-    "frame-ancestors 'none'";
   await app.register(fastifyStatic, {
     root: path.join(config.repoRoot, "packages", "landing", "public"),
     prefix: "/",
@@ -184,11 +192,7 @@ export async function buildServer() {
             ? "public, max-age=600"
             : "public, max-age=0",
       );
-      res.setHeader("Content-Security-Policy", landingCsp);
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("X-Frame-Options", "DENY");
-      res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-      res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+      for (const [name, value] of Object.entries(PAGE_SECURITY_HEADERS)) res.setHeader(name, value);
     },
   });
   // Widget-Assets unter /widget/.
@@ -205,6 +209,12 @@ export async function buildServer() {
       root: dashboardDist,
       prefix: "/admin/",
       decorateReply: false,
+      // Betreiber-Login: nicht in fremde Seiten einbettbar (Clickjacking).
+      setHeaders: (res) => {
+        res.setHeader("X-Frame-Options", "DENY");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Referrer-Policy", "same-origin");
+      },
     });
     app.log.info("Admin-Dashboard unter /admin/ verfügbar.");
   }
@@ -238,9 +248,8 @@ export async function buildServer() {
       const html = fs.readFileSync(notFoundPage, "utf8");
       return reply
         .code(404)
+        .headers(PAGE_SECURITY_HEADERS)
         .header("Content-Type", "text/html; charset=utf-8")
-        .header("X-Content-Type-Options", "nosniff")
-        .header("Referrer-Policy", "strict-origin-when-cross-origin")
         .send(html);
     } catch {
       return reply.code(404).send({ error: "Nicht gefunden.", statusCode: 404 });

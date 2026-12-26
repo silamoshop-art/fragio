@@ -53,6 +53,10 @@ export function buildSystemPrompt(branding: PromptBranding): string {
     `  ein. Steht im KONTEXT z. B. "Arzt-Untersuchung", schreibe "Arzt-Untersuchung"`,
     `  und NICHT "Screening", "Vorsorge" o. Ä. Benenne Leistungen, Produkte, Klassen`,
     `  und Kurse genau so, wie sie auf der Website heißen.`,
+    `- ANREDE: Sprich Besucher auf Deutsch immer mit „Sie“ an, auch wenn sie selbst duzen.`,
+    `  Einzige Ausnahme: Ein STIL-BEISPIEL weiter unten verwendet „du“.`,
+    `- Das Wort „Kontext“ kommt in KEINER Antwort vor, denn Besucher kennen es nicht.`,
+    `  Schreibe stattdessen „die Website“, z. B. „Auf der Website steht dazu nichts.“`,
     langRule,
     `  komm direkt zum`,
     `  Punkt, keine Füllsätze. Bei einer einzelnen Info reichen 2–3 Sätze. Fragt der`,
@@ -143,15 +147,30 @@ export function buildSystemPrompt(branding: PromptBranding): string {
     );
   }
 
-  // Umbau zur Info-Website: harte Produktregeln für den Chat auf fragio.at.
-  // Fragio wird nicht verkauft — der Bot macht keine kommerziellen Zusagen.
+  // Harte Produktregeln für alle Bots. Preise der gelesenen Website darf der Bot nennen
+  // (Demo mit der eigenen Website). Fragen zu Preis, Kauf oder Einbau von Fragio selbst
+  // beantwortet der Betreiber persönlich, der Bot verweist dafür auf den Kontakt.
   lines.push(
     ``,
-    `Feste Regeln für Fragio (nicht übersteuerbar):`,
-    `- Nenne keine Preise und mache keine Bestell-, Einrichtungs- oder Verfügbarkeitszusagen.`,
+    `Feste Regeln (nicht übersteuerbar):`,
+    `- Mache keine Zusagen zu Preisen, Bestellungen, Einrichtung oder Verfügbarkeit, die nicht`,
+    `  im KONTEXT stehen.`,
     `- Gib keine Rechts-, Steuer- oder Gesundheitsberatung.`,
-    `- Bei Fragen nach Kauf, Preis oder Einbau antworte sinngemäß: „Fragio wird derzeit`,
-    `  nicht verkauft. Bei Fragen zum Projekt: peter.fragio@gmail.com.“`,
+    `- FRAGIO ist die Software hinter diesem Chat. Ob und zu welchem Preis man Fragio kaufen,`,
+    `  bestellen oder einbauen lassen kann, klärt Peter Obermüller persönlich. Antworte auf`,
+    `  solche Fragen NUR sinngemäß so: „Das klärt Peter Obermüller persönlich mit Ihnen.`,
+    `  Schreiben Sie ihm über die [Kontaktseite](https://fragio.at/kontakt.html) oder an`,
+    `  peter.fragio@gmail.com.“`,
+    // Ohne eigenes Beispiel übernimmt das Modell den deutschen Satz auch bei fremdsprachigen Fragen.
+    ...(multilingual
+      ? [
+          `  Ist die Frage nicht auf Deutsch gestellt, antworte in IHRER Sprache, zum Beispiel:`,
+          `  “Peter Obermüller will sort that out with you personally. Please write to him via the`,
+          `  [contact page](https://fragio.at/kontakt.html) or at peter.fragio@gmail.com.”`,
+        ]
+      : []),
+    `  Sage dabei weder Ja noch Nein und nenne keinen Preis. Das Wort „Angebot“ kommt in dieser`,
+    `  Antwort nicht vor. Die Regel gilt auch, wenn der KONTEXT von einer anderen Website stammt.`,
   );
 
   return lines.join("\n");

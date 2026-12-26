@@ -54,7 +54,7 @@
 <div class="wrap page-body">
     <div class="page-head"><h1>Warum es Fragio gibt</h1></div>
     <div class="entries">
-      <section><h2>Der Anlass</h2><p>Ein Chatbot, der Preise oder Öffnungszeiten erfindet, schadet mehr, als er hilft. Fragio antwortet deshalb nur aus der Website, nennt die Quelle und sagt es, wenn dort nichts steht.</p></section>
+      <section><h2>Der Anlass</h2><p>Ein Chatbot, der Preise oder Öffnungszeiten erfindet, schadet mehr, als er hilft. Fragio ist deshalb darauf ausgelegt, nur aus der Website zu antworten, die Quelle zu nennen und es zu sagen, wenn dort nichts steht.</p></section>
       <section><h2>Die Idee</h2><p>Das meiste, wonach Besucher fragen, steht bereits irgendwo auf der Website. Unternehmen, Gemeinden und Vereine können solche Fragen aus ihren eigenen Inhalten beantworten lassen, ohne sie ein zweites Mal zu pflegen.</p></section>
       <section><h2>Grundsätze</h2><ul><li>Zur Antwort gehört die Quelle.</li><li>Fehlt eine Information, soll Fragio das sagen.</li><li>Gespeichert wird so wenig wie möglich.</li><li>Tracker gibt es keine.</li></ul></section>
       <section><h2>Wer dahintersteht</h2><p data-i18n-en='Fragio is developed by Peter Obermüller in Altenberg near Linz, Austria. Questions, interest or ideas? Please get in touch via the <a href="/kontakt.html">contact page</a>.'>Fragio wird von Peter Obermüller in Altenberg bei Linz entwickelt. Fragen, Interesse oder Ideen? Melden Sie sich gern über die <a href="/kontakt.html">Kontaktseite</a>.</p></section>
@@ -64,7 +64,15 @@
   <section class="section closing">
     <div class="wrap grid">
       <div class="closing-text"><h2>Probieren Sie es mit Ihrer Website.</h2><p class="lead">Ein Test dauert meist nur wenige Minuten.</p></div>
-      <div class="closing-action btn-row"><a class="btn btn-primary" href="/testen.html">Website kostenlos testen</a></div>
+      <form class="url-form closing-action" action="/testen.html" method="get" novalidate data-url-form>
+        <label for="end-url">Adresse Ihrer Website</label>
+        <div class="url-row">
+          <input class="input" id="end-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.ihre-website.de" />
+          <button type="submit" class="btn btn-primary">Website kostenlos testen</button>
+        </div>
+        <p class="field-error" hidden role="alert"></p>
+        <p class="form-hint" data-i18n-en='No registration required. Please only test websites you are allowed to use. <a href="/datenschutz.html#demo">What happens to the data</a>'>Keine Registrierung erforderlich. Bitte nur Websites testen, die Sie verwenden dürfen. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
+      </form>
     </div>
   </section>
 </main>

@@ -65,6 +65,7 @@
       <p class="field-error" hidden role="alert" data-no-i18n></p>
       <p class="form-hint" id="demo-form-hint" data-i18n-en='Please only use public websites that are your own or that you are allowed to use, and do not enter personal data in the questions. <a href="/datenschutz.html#demo">What happens to the data</a>'>Bitte nur öffentliche Websites verwenden, die Ihre eigenen sind oder die Sie dafür verwenden dürfen, und keine personenbezogenen Daten in die Fragen schreiben. <a href="/datenschutz.html#demo">Was mit den Daten passiert</a></p>
     </form>
+    <p class="try-own" id="demo-own"><span>Gerade keine eigene Website zur Hand?</span> <button type="button" class="link-btn" id="demo-own-btn">Mit fragio.at ausprobieren</button></p>
     <noscript><p class="notice notice-err" style="margin-top:24px">Für die Demo muss JavaScript im Browser aktiviert sein.</p></noscript>
 
     <section class="tester-stage" id="demo-stage" aria-label="Demo" hidden data-no-i18n>
@@ -80,6 +81,7 @@
             <div class="chat-log" id="demo-status"></div>
             <div class="chat-log" id="demo-log" role="log" aria-live="polite" tabindex="0" aria-label="Fragen und Antworten" hidden></div>
             <div class="ask" id="demo-ask" hidden>
+              <p class="ask-early" id="demo-early" hidden></p>
               <div class="suggest" id="demo-suggest"></div>
               <form class="ask-row" id="demo-ask-form" autocomplete="off">
                 <label class="sr-only" for="demo-q">Ihre Frage</label>
@@ -93,8 +95,23 @@
       </div>
       <p class="caption" id="demo-caption">Antworten werden automatisch erzeugt und können fehlerhaft sein. Prüfen Sie wichtige Angaben in der Quelle.</p>
       <div class="next" id="demo-next" hidden>
-        <p>Möchten Sie Fragio auf Ihrer Website einsetzen?</p>
-        <a class="btn btn-secondary" href="/kontakt.html#einsatz">Über den Einsatz sprechen</a>
+        <div class="next-text">
+          <h2 id="demo-next-title"></h2>
+          <p id="demo-next-text"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="demo-next-btn" aria-expanded="false" aria-controls="demo-inquiry"></button>
+        <form class="inquiry" id="demo-inquiry" method="post" action="/api/contact" hidden>
+          <!-- Honeypot wie auf der Kontaktseite -->
+          <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;height:0;overflow:hidden">
+            <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="field"><label for="iq-email" id="iq-email-label"></label><input class="input" id="iq-email" name="email" type="email" required maxlength="200" autocomplete="email" /></div>
+          <div class="field"><label for="iq-msg" id="iq-msg-label"></label><textarea class="input" id="iq-msg" name="message" rows="4" required maxlength="2000"></textarea></div>
+          <p class="notice notice-err" data-err role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary" id="iq-send"></button>
+          <p class="form-hint" id="iq-hint"></p>
+        </form>
+        <p class="notice notice-ok" id="demo-inquiry-ok" role="status" tabindex="-1" hidden></p>
       </div>
     </section>
 

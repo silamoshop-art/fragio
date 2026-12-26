@@ -754,6 +754,9 @@ export function listStaleSystemBotIds(tenantEmail: string, maxAgeMs: number): st
   return rows.map((r) => r.id);
 }
 
+/** Kennung des Demo-Tenants: Seine Bots sind kurzlebig und gehören in kein Backup. */
+export const DEMO_TENANT_EMAIL = "demo@sitebot.local";
+
 /**
  * Demo-/System-Bots, die endgültig gelöscht werden dürfen: ENTWEDER älter als
  * maxAgeMs, ODER ihr Trial ist bereits abgelaufen bzw. das Kontingent aufgebraucht.

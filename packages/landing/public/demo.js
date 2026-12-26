@@ -1,7 +1,10 @@
 /* Fragio – Demo mit der eigenen Website (testen.html).
  *
- * POST /api/demo/start    → SSE: progress {url} · phase {phase,url} · done {botId,pageCount,domain,remaining} · error {message}
+ * POST /api/demo/start    → SSE: progress {url} · phase {phase,url} · done {botId,pageCount,truncated,domain,remaining} · error {message}
  * POST /api/chat/:botId   → SSE: meta {sources} · token {t} · done {noAnswer} · error {message}
+ *
+ *   Sind alle Plätze belegt: 503 mit { code: "busy" }. Die Demo wartet dann und versucht es selbst erneut.
+ * POST /api/contact       → Anfrage nach dem Test (gleiches Formular wie auf der Kontaktseite)
  *
  * Alle Grenzen (erlaubte Adressen, Mengen, Kontingente) setzt der Server durch.
  */
@@ -15,16 +18,40 @@
   var status = $("demo-status"), log = $("demo-log"), ask = $("demo-ask");
   var askForm = $("demo-ask-form"), question = $("demo-q"), sendBtn = $("demo-send");
   var suggest = $("demo-suggest"), left = $("demo-left"), next = $("demo-next");
+  var early = $("demo-early"), own = $("demo-own"), nextBtn = $("demo-next-btn"), inquiry = $("demo-inquiry"), sent = $("demo-inquiry-ok");
 
   var READ_SILENCE_MS = 120000, ANSWER_SILENCE_MS = 60000, SLOW_MS = 45000, MAX_QUESTIONS = 20;
-  var state = { bot: null, host: "", lastUrl: "", asked: [], left: 0, busy: false, view: "idle", pages: {} };
+  var BUSY_WAIT_MS = 15000, BUSY_TRIES = 12;
+  var state = { bot: null, host: "", lastUrl: "", asked: [], left: 0, busy: false, view: "idle", pages: {}, queued: "", run: 0, sent: false, filled: "" };
+  var pageTitle = document.title;
 
   var TEXT = {
     start: ["Website kostenlos testen", "Test website for free"],
     starting: ["Website wird gelesen …", "Reading website …"],
     reading: ["Fragio liest ", "Fragio is reading "],
-    readingHint: ["Das dauert meist unter einer Minute. Bitte lassen Sie die Seite geöffnet.", "This usually takes less than a minute. Please keep this page open."],
-    slow: ["Das dauert etwas länger. Umfangreiche Websites brauchen manchmal einige Minuten.", "This is taking a little longer. Large websites sometimes need several minutes."],
+    readingHint: ["Kleine Websites sind meist in unter einer Minute gelesen, große brauchen bis zu zwei. Bitte lassen Sie die Seite geöffnet.", "Small websites are usually read in under a minute, large ones take up to two. Please keep this page open."],
+    slow: ["Diese Website ist umfangreich oder antwortet langsam. Fragio liest noch etwas weiter und beginnt dann mit dem, was bis dahin gelesen ist.", "This website is large or responds slowly. Fragio will read a little longer and then start with what it has."],
+    early: ["Ihre erste Frage können Sie schon jetzt stellen.", "You can ask your first question now."],
+    queued: ["Die Antwort kommt, sobald die Website gelesen ist.", "The answer follows as soon as the website has been read."],
+    change: ["Frage ändern", "Change question"],
+    busyTitle: ["Gerade laufen andere Tests.", "Other tests are running right now."],
+    busyText: ["Ihrer beginnt automatisch, sobald ein Platz frei ist. Sie müssen nichts tun.", "Yours starts automatically as soon as there is room. You do not need to do anything."],
+    readyTab: ["Bereit: Fragio-Demo", "Ready: Fragio demo"],
+    part: ["Die Website ist umfangreich. Für den Test wurde ein Teil davon gelesen, die Liste zeigt, welcher. ", "This is a large website. Part of it was read for the test; the list shows which. "],
+    nextTitle: ["Fragio auf {host} einsetzen?", "Use Fragio on {host}?"],
+    nextText: ["Schreiben Sie mir kurz. Sie erfahren, was auf Ihrer Website möglich ist und was es kostet. Die Anfrage verpflichtet Sie zu nichts.", "Drop me a line. You will learn what is possible on your website and what it costs. Your enquiry does not commit you to anything."],
+    helpTitle: ["Es klappt wieder nicht?", "Still not working?"],
+    helpText: ["Schreiben Sie mir die Adresse, dann sehe ich nach, woran es liegt.", "Send me the address and I will look into the reason."],
+    nextBtn: ["Einsatz anfragen", "Enquire about using it"],
+    helpBtn: ["Adresse schicken", "Send the address"],
+    msgUse: ["Ich möchte Fragio auf {host} einsetzen.", "I would like to use Fragio on {host}."],
+    msgHelp: ["Der Test mit {host} hat nicht geklappt.", "The test with {host} did not work."],
+    email: ["Ihre E-Mail-Adresse", "Your email address"],
+    message: ["Nachricht", "Message"],
+    send: ["Anfrage senden", "Send enquiry"],
+    sendErr: ["Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an peter.fragio@gmail.com.", "Sending didn’t work. Please write directly to peter.fragio@gmail.com."],
+    sentText: ["Danke, Ihre Nachricht ist angekommen. Ich antworte an die angegebene Adresse.", "Thank you, your message has arrived. I will reply to the address you gave."],
+    privacy: ['Ihre Angaben werden nur zur Beantwortung Ihrer Nachricht verwendet und danach gelöscht, spätestens nach 6 Monaten. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.', 'Your details are used only to answer your message and are then deleted, at the latest after 6 months. More in the <a href="/datenschutz.html">privacy policy</a>.'],
     p1: ["Website aufrufen", "Open website"],
     p2: ["Seiten lesen", "Read pages"],
     p3: ["Inhalte aufbereiten", "Prepare content"],
@@ -54,9 +81,7 @@
     ["#demo-stage .chat-head span:last-child", "KI-Assistent", "AI assistant"],
     ["#demo-send", "Fragen", "Ask"],
     ["#demo-reset", "Andere Website testen", "Test another website"],
-    ["#demo-caption", "Antworten werden automatisch erzeugt und können fehlerhaft sein. Prüfen Sie wichtige Angaben in der Quelle.", "Answers are generated automatically and may be wrong. Check important details in the source."],
-    ["#demo-next p", "Möchten Sie Fragio auf Ihrer Website einsetzen?", "Would you like to use Fragio on your website?"],
-    ["#demo-next a", "Über den Einsatz sprechen", "Talk about using Fragio"]
+    ["#demo-caption", "Antworten werden automatisch erzeugt und können fehlerhaft sein. Prüfen Sie wichtige Angaben in der Quelle.", "Answers are generated automatically and may be wrong. Check important details in the source."]
   ];
   function labels() {
     LABELS.forEach(function (l) { document.querySelector(l[0]).textContent = l[F.isEn() ? 2 : 1]; });
@@ -67,14 +92,22 @@
     if (F.isEn()) return n + (n === 1 ? " page or document" : " pages and documents");
     return n + (n === 1 ? " Seite" : " Seiten und Dokumente");
   }
+  // Vorschläge richten sich nach den gelesenen Seiten: Wozu es keine passende Seite
+  // gibt, das steht hinten. So führt die erste Frage eher zu einer Antwort.
   var SUGGEST = [
-    ["Was bieten Sie an?", "What do you offer?"],
-    ["Wie kann ich Sie erreichen?", "How can I reach you?"],
-    ["Wo finde ich Ihre Preise?", "Where can I find your prices?"],
-    ["Welche Unterlagen gibt es zum Herunterladen?", "Which documents can I download?"],
-    ["Wann haben Sie geöffnet?", "When are you open?"],
-    ["Wer sind meine Ansprechpartner?", "Who can I contact?"]
+    ["Was bieten Sie an?", "What do you offer?", /./],
+    ["Was kostet das bei Ihnen?", "What are your prices?", /preis|tarif|kosten|gebuehr|gebühr|price|pricing/],
+    ["Wann haben Sie geöffnet?", "When are you open?", /oeffnungszeit|öffnungszeit|opening|ordination/],
+    ["Wie kann ich Sie erreichen?", "How can I reach you?", /kontakt|contact|impressum|anfahrt/],
+    ["Welche Stellen sind frei?", "Which positions are open?", /karriere|jobs|stellenangebot|career/],
+    ["Wer sind meine Ansprechpartner?", "Who can I contact?", /team|ansprechpartner|mitarbeiter/],
+    ["Welche Unterlagen gibt es zum Herunterladen?", "Which documents can I download?", /\.pdf|download/]
   ];
+  function suggestions() {
+    var read = Object.keys(state.pages).map(function (k) { try { return decodeURI(k); } catch (e) { return k; } });
+    var fits = function (s) { return read.some(function (k) { return s[2].test(k.slice(k.indexOf("/") + 1) || "/"); }); };
+    return SUGGEST.filter(fits).concat(SUGGEST.filter(function (s) { return !fits(s); }));
+  }
 
   /* ---------- Hilfen ---------- */
   // Gleiche Seite, unterschiedliche Schreibweise: Protokoll, www, Schrägstrich, Anker.
@@ -98,7 +131,7 @@
         if (!res.ok || !res.body) {
           return res.json().catch(function () { return {}; }).then(function (j) {
             // Das allgemeine Anfrage-Limit liefert den deutschen Text in „message“.
-            var err = new Error("http"); err.status = res.status; err.text = (j.statusCode && j.message) || j.error || "";
+            var err = new Error("http"); err.status = res.status; err.code = j.code; err.text = (j.statusCode && j.message) || j.error || "";
             throw err;
           });
         }
@@ -133,7 +166,10 @@
     stage.hidden = view === "idle";
     about.hidden = view !== "idle";
     status.hidden = view === "ready";
-    log.hidden = ask.hidden = $("demo-caption").hidden = view !== "ready";
+    log.hidden = $("demo-caption").hidden = view !== "ready";
+    ask.hidden = view !== "ready" && view !== "reading";
+    early.hidden = view !== "reading"; own.hidden = view !== "idle";
+    $("demo-reset").hidden = view !== "ready";
     var busy = view === "reading";
     startBtn.disabled = busy; input.readOnly = busy;
     startBtn.textContent = busy ? t("starting") : t("start");
@@ -162,6 +198,46 @@
     stage.classList.toggle("no-reads", !readsList.children.length);
     status.innerHTML = '<div class="status" role="alert"><h2>' + esc(t("failTitle")) + "</h2><p>" + esc(message) + '</p><div class="btn-row"><button type="button" class="btn btn-primary" id="demo-retry">' + esc(t("retry")) + "</button></div></div>";
     $("demo-retry").addEventListener("click", function () { input.value = state.lastUrl; start(); });
+    if (state.queued) { question.value = state.queued; state.queued = ""; }
+    // Beim ersten Mal genügt „Erneut versuchen“. Danach gibt es einen Weg zu einem Menschen.
+    if (state.failed === state.host) offer("help");
+    state.failed = state.host;
+  }
+
+  /* ---------- Nächster Schritt: Anfrage direkt aus der Demo ---------- */
+  function fill(key) { return t(key).replace("{host}", state.host); }
+  function offer(kind) {
+    state.offer = kind;
+    next.hidden = false;
+    var help = kind === "help", old = state.filled;
+    $("demo-next-title").textContent = help ? t("helpTitle") : fill("nextTitle");
+    $("demo-next-text").textContent = help ? t("helpText") : t("nextText");
+    nextBtn.textContent = help ? t("helpBtn") : t("nextBtn");
+    $("iq-email-label").textContent = t("email"); $("iq-msg-label").textContent = t("message");
+    $("iq-send").textContent = t("send"); $("iq-hint").innerHTML = t("privacy");
+    inquiry.querySelector("[data-err]").textContent = t("sendErr"); sent.textContent = t("sentText");
+    state.filled = fill(help ? "msgHelp" : "msgUse");
+    if (!inquiry.message.value || inquiry.message.value === old) inquiry.message.value = state.filled;
+    nextBtn.hidden = !inquiry.hidden || state.sent; sent.hidden = !state.sent;
+  }
+  function closeOffer() { next.hidden = true; inquiry.hidden = true; state.sent = false; next.classList.remove("is-open"); nextBtn.setAttribute("aria-expanded", "false"); }
+  nextBtn.addEventListener("click", function () {
+    inquiry.hidden = false; nextBtn.hidden = true; nextBtn.setAttribute("aria-expanded", "true"); next.classList.add("is-open");
+    inquiry.email.focus();
+  });
+  F.contactForm(inquiry, inquiry.querySelector("[data-err]"), function () {
+    state.sent = true; inquiry.hidden = true; next.classList.remove("is-open"); sent.hidden = false; sent.focus();
+  });
+
+  /* ---------- Erste Frage schon während des Lesens ---------- */
+  function drawEarly() {
+    early.innerHTML = state.queued
+      ? '<span class="q"></span><span>' + esc(t("queued")) + '</span> <button type="button" class="link-btn">' + esc(t("change")) + "</button>"
+      : esc(t("early"));
+    askForm.hidden = !!state.queued;
+    if (!state.queued) return;
+    early.firstChild.textContent = state.queued;
+    early.lastChild.addEventListener("click", function () { question.value = state.queued; state.queued = ""; drawEarly(); question.focus(); });
   }
 
   /* ---------- Website lesen ---------- */
@@ -172,13 +248,23 @@
     if (!res.ok) return;
 
     state.bot = null; state.host = res.host; state.lastUrl = res.value; state.asked = []; state.pages = {};
-    readsList.innerHTML = ""; log.innerHTML = ""; next.hidden = true;
+    readsList.innerHTML = ""; log.innerHTML = ""; closeOffer();
     stage.classList.remove("no-reads");
-    address.textContent = res.host;
+    address.textContent = res.host; address.title = res.host;
     readsTitle.textContent = t("readsBusy"); readsInfo.textContent = t("readsWait");
     show("reading");
+    suggest.innerHTML = ""; suggest.hidden = true; left.textContent = ""; sendBtn.disabled = false;
+    drawEarly();
+    read(res, ++state.run, 0);
+    // Demo ganz ins Bild holen: Fortschritt, Eingabefeld und später der nächste Schritt.
+    stage.scrollIntoView({ block: "start" });
+  }
+  function waitForSlot(res, run, tries) {
+    status.innerHTML = '<div class="status" role="status"><h2>' + esc(t("busyTitle")) + "</h2><p>" + esc(t("busyText")) + "</p></div>";
+    setTimeout(function () { if (state.run === run && state.view === "reading") read(res, run, tries + 1); }, BUSY_WAIT_MS);
+  }
+  function read(res, run, tries) {
     status.innerHTML = '<div class="status"><h2>' + esc(t("reading") + res.host) + '</h2><p id="demo-hint" role="status">' + esc(t("readingHint")) + '</p><ol class="phases" id="demo-phases">' + phases(1) + "</ol></div>";
-    stage.scrollIntoView({ block: "nearest" });
 
     var pages = 0, prepared = 0, finished = false;
     var slow = setTimeout(function () { var h = $("demo-hint"); if (h) h.textContent = t("slow"); }, SLOW_MS);
@@ -194,22 +280,28 @@
         finished = true;
         if (!d.pageCount) return fail(t("failEmpty"));
         state.bot = d.botId; state.left = d.remaining != null ? d.remaining : MAX_QUESTIONS;
-        ready(Number(d.pageCount));
+        ready(Number(d.pageCount), d.truncated);
       } else if (ev === "error") {
         finished = true; fail(d.message || t("failRead"));
       }
     }).then(function () { if (!finished) fail(t("failConn")); }, function (err) {
       if (finished) return;
+      if (err.code === "busy" && tries < BUSY_TRIES) return waitForSlot(res, run, tries);
       // Vom Server abgelehnte Adresse: Hinweis direkt am Eingabefeld.
       if (err.status === 400) { show("idle"); F.showFieldError(form, err.text || t("failRead")); return; }
       fail(err.timeout ? t("failTime") : err.text || (err.status ? t("failRead") : t("failConn")));
     }).finally(function () { clearTimeout(slow); });
   }
-  function ready(n) {
+  function ready(n, truncated) {
     show("ready");
+    if (document.hidden) document.title = t("readyTab");
     readsInfo.textContent = count(readsList.children.length || n);
-    log.innerHTML = '<div class="status" role="status"><h2>' + esc(t("ready")) + "</h2><p>" + esc(n <= 2 ? t("few") : t("readyText")) + "</p></div>";
+    log.innerHTML = '<div class="status" role="status"><h2>' + esc(t("ready")) + "</h2><p>" + esc(n <= 2 ? t("few") : (truncated ? t("part") : "") + t("readyText")) + "</p></div>";
     drawAsk();
+    if (state.queued) {
+      var typed = question.value;
+      question.value = state.queued; state.queued = ""; send(); question.value = typed;
+    }
     if (window.matchMedia("(pointer: fine)").matches) question.focus({ preventScroll: true });
   }
 
@@ -218,7 +310,7 @@
     var over = state.left <= 0;
     suggest.innerHTML = "";
     if (!over && state.asked.length < 3) {
-      SUGGEST.map(function (s) { return s[F.isEn() ? 1 : 0]; })
+      suggestions().map(function (s) { return s[F.isEn() ? 1 : 0]; })
         .filter(function (s) { return state.asked.indexOf(s) < 0; }).slice(0, 3)
         .forEach(function (s) {
           var b = document.createElement("button");
@@ -251,19 +343,24 @@
     flush();
     return html;
   }
-  /* Der Server meldet in „meta“ alle durchsuchten Seiten. Als Quelle gilt nur, was
-     die Antwort selbst verlinkt und was tatsächlich gelesen wurde. */
+  /* Der Server meldet in „meta“ alle durchsuchten Seiten, die passendste zuerst. Als Quelle
+     gilt nur, was die Antwort selbst verlinkt und was tatsächlich gelesen wurde. Ein Verweis
+     auf Kontakt oder Impressum ist meist eine Einladung: Er zählt nur, wenn so eine Seite
+     auch am besten zur Frage passt. */
+  var CONTACT = /\/(kontakt|contact|impressum|imprint)/;
   function splitSources(text, meta) {
-    var known = {};
-    (meta.sources || []).forEach(function (s) { if (/^https?:\/\//.test(s.url || "")) known[key(s.url)] = s; });
+    var known = {}, best = "";
+    (meta.sources || []).forEach(function (s) { if (/^https?:\/\//.test(s.url || "")) { var k = key(s.url); known[k] = s; best = best || k; } });
     var found = [], seen = {};
     text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_m, label, url) {
       var k = key(url);
-      if (!seen[k] && (known[k] || state.pages[k])) { seen[k] = 1; found.push({ url: url, title: label }); }
+      if (!seen[k] && (known[k] || state.pages[k]) && (!CONTACT.test(k) || CONTACT.test(best))) { seen[k] = 1; found.push({ url: url, title: label }); }
       return "";
     });
-    // Eine Schlusszeile, die nur aus dem Quellenlink besteht, steht schon im Quellenblock.
-    var body = found.length ? text.replace(/\n+\s*(?:(?:Quellen?|Sources?)\s*:?\s*)?(?:\[[^\]]+\]\(https?:\/\/[^\s)]+\)[\s,;·|]*)+$/i, "") : text;
+    // Eine Schlusszeile, die nur aus Quellenlinks besteht, steht schon im Quellenblock.
+    var body = text.replace(/\n+\s*(?:(?:Quellen?|Sources?)\s*:?\s*)?(?:\[[^\]]+\]\(https?:\/\/[^\s)]+\)[\s,;·|]*)+$/i, function (line) {
+      return line.match(/\]\(https?:\/\/[^\s)]+/g).every(function (l) { return seen[key(l.slice(2))]; }) ? "" : line;
+    });
     return { body: body.trim() || text, found: found, searched: Object.keys(known).map(function (k) { return known[k]; }) };
   }
   function sourceLinks(label, items) {
@@ -282,8 +379,9 @@
   }
   function send() {
     var q = question.value.trim();
-    if (state.busy || !state.bot || state.left <= 0) return;
     if (!q) { question.focus(); return; }
+    if (state.view === "reading") { state.queued = q; question.value = ""; drawEarly(); early.lastChild.focus({ preventScroll: true }); return; }
+    if (state.busy || !state.bot || state.left <= 0) return;
     state.busy = true; question.value = "";
     if (!state.asked.length) log.innerHTML = "";
     state.asked.push(q); drawAsk(); mark([]);
@@ -322,7 +420,8 @@
             : s.found.length ? sourceLinks(t(s.found.length > 1 ? "sources" : "source"), s.found)
             : s.searched.length ? sourceLinks(t("searched"), s.searched.slice(0, 3)) : "";
           if (extra.firstChild) turn.appendChild(extra.firstChild);
-          if (!no) { mark(s.found); next.hidden = false; }
+          if (!no) mark(s.found);
+          if (next.hidden && (!no || state.asked.length > 2)) offer("use");
         }
         state.left = Math.max(0, state.left - 1);
       }
@@ -338,14 +437,19 @@
   askForm.addEventListener("submit", function (e) { e.preventDefault(); send(); });
   $("demo-reset").addEventListener("click", function () {
     if (state.busy) return;
-    state.bot = null; next.hidden = true; input.value = ""; show("idle");
+    state.bot = null; closeOffer(); input.value = ""; question.value = ""; show("idle");
     window.scrollTo(0, 0); input.focus({ preventScroll: true });
   });
   document.addEventListener("fragio:lang", function () {
     labels();
     if (state.view !== "reading") startBtn.textContent = t("start");
     if (state.view === "ready") drawAsk();
+    if (state.view === "reading") drawEarly();
+    if (!next.hidden) offer(state.offer);
   });
+
+  $("demo-own-btn").addEventListener("click", function () { input.value = "fragio.at"; start(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && document.title === t("readyTab")) document.title = pageTitle; });
 
   // Adresse von der Startseite übernehmen. Automatisch gestartet wird nur, wenn der
   // Aufruf von der eigenen Website kommt; ein fremder Link füllt höchstens das Feld aus.
@@ -357,8 +461,8 @@
   if (passed) {
     input.value = passed.slice(0, 300);
     history.replaceState(null, "", location.pathname);
-    var own = false;
-    try { own = new URL(document.referrer).origin === location.origin; } catch (e) {}
-    if (own) start();
+    var sameSite = false;
+    try { sameSite = new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (sameSite) start();
   }
 })();
